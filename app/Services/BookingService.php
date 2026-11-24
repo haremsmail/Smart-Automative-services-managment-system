@@ -27,15 +27,7 @@ class BookingService
      */
     public function book(array $data): Appointment
     {
-        $start = Carbon::parse($data['scheduled_at']);
-        [$onlineStart, $onlineEnd] = $this->scheduling->onlineWindow();
-
-        if ($start->format('H:i') < $onlineStart || $start->format('H:i') >= $onlineEnd) {
-            throw new DomainException("نۆرەی ئۆنلاین تەنها لە {$onlineStart} تا {$onlineEnd} ە.");
-        }
-        if ($start->gt(now()->addDays((int) config('scheduling.online_days_ahead', 14)))) {
-            throw new DomainException('ئەم بەروارە زۆر دوورە.');
-        }
+        $this->guardOnlineWindow($data['scheduled_at']);
 
         $phone = Normalize::phone($data['phone']);
 
@@ -80,5 +72,43 @@ class BookingService
                 'customer_notes' => $data['customer_notes'] ?? null,
             ]);
         });
+    }
+
+    /**
+     * 📱 نۆرە لە ئەپی مۆبایلەوە: کڕیار پێشتر ناسراوە (هاتووەتە ژوورەوە)، تەنها ئۆتۆمبێلەکەی هەڵدەبژێرێت.
+     * $data: vehicle_id, branch_id, service_ids[], scheduled_at, customer_notes?
+     */
+    public function bookForCustomer(Customer $customer, array $data): Appointment
+    {
+        $this->guardOnlineWindow($data['scheduled_at']);
+
+        $vehicle = Vehicle::where('customer_id', $customer->id)->findOrFail($data['vehicle_id']);
+
+        if (Appointment::where('customer_id', $customer->id)->where('status', 'pending')->count() >= 2) {
+            throw new DomainException('پێشتر نۆرەی چاوەڕێکراوت هەیە. تکایە چاوەڕێی پەیوەندی گەراج بکە.');
+        }
+
+        return $this->appointments->create(null, [
+            'customer_id' => $customer->id,
+            'vehicle_id' => $vehicle->id,
+            'branch_id' => $data['branch_id'],
+            'service_ids' => $data['service_ids'],
+            'scheduled_at' => $data['scheduled_at'],
+            'source' => 'app',
+            'customer_notes' => $data['customer_notes'] ?? null,
+        ]);
+    }
+
+    private function guardOnlineWindow(string $scheduledAt): void
+    {
+        $start = Carbon::parse($scheduledAt);
+        [$onlineStart, $onlineEnd] = $this->scheduling->onlineWindow();
+
+        if ($start->format('H:i') < $onlineStart || $start->format('H:i') >= $onlineEnd) {
+            throw new DomainException("نۆرەی ئۆنلاین تەنها لە {$onlineStart} تا {$onlineEnd} ە.");
+        }
+        if ($start->gt(now()->addDays((int) config('scheduling.online_days_ahead', 14)))) {
+            throw new DomainException('ئەم بەروارە زۆر دوورە.');
+        }
     }
 }

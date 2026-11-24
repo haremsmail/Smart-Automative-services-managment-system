@@ -44,6 +44,17 @@
                     <label class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">ناونیشان</label>
                     <textarea wire:model="address" rows="2" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"></textarea>
                 </div>
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">📍 Latitude</label>
+                    <input wire:model="latitude" dir="ltr" placeholder="35.5617" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    @error('latitude') <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">📍 Longitude</label>
+                    <input wire:model="longitude" dir="ltr" placeholder="45.4329" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    @error('longitude') <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p> @enderror
+                </div>
+                <p class="sm:col-span-2 -mt-2 text-[11px] text-slate-400">لە Google Maps کلیکی ڕاست لەسەر لقەکە بکە ← ژمارەکان کۆپی بکە. بۆ دۆزینەوەی نزیکترین لق بە ئۆتۆمبێلی تێکچوو بەکاردێت.</p>
                 <div class="sm:col-span-2 flex items-center gap-2">
                     <input type="checkbox" id="branch_active" wire:model="is_active" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800">
                     <label for="branch_active" class="text-xs font-medium text-slate-700 dark:text-slate-300">لقی چالاکە</label>

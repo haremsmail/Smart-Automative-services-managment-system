@@ -1,0 +1,64 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AppointmentController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RepairRequestController;
+use App\Http\Controllers\Api\V1\VehicleController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| 📱 API ی ئەپی کڕیار (Customer App), وەشانی ١
+|--------------------------------------------------------------------------
+| هەموو ناونیشانەکان بە /api/v1 دەستپێدەکەن، و JSON دەگەڕێننەوە.
+| پاش چوونەژوورەوە، ئەپ دەبێت ئەمە بنێرێت:  Authorization: Bearer {token}
+| بەڵگەنامەی تەواو: docs/API.md
+*/
+
+Route::prefix('v1')->group(function () {
+
+    // 🔓 گشتی: بەبێ چوونەژوورەوە (٥ هەوڵ لە خولەکێکدا، دژی هێرشی پاسوۆرد)
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/login', [AuthController::class, 'login']);
+    });
+
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/branches', [CatalogController::class, 'branches']);
+        Route::get('/services', [CatalogController::class, 'services']);
+        Route::get('/issue-types', [CatalogController::class, 'issueTypes']);
+        Route::get('/slots', [CatalogController::class, 'slots']);
+    });
+
+    // 🔐 تەنها کڕیاری هاتووە ژوورەوە (Token)
+    Route::middleware(['auth:sanctum', 'customer', 'throttle:60,1'])->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+        // 👤 پرۆفایل و 📍 شوێن
+        Route::get('/me', [ProfileController::class, 'show']);
+        Route::put('/me', [ProfileController::class, 'update']);
+        Route::put('/me/location', [ProfileController::class, 'updateLocation']);
+        Route::put('/me/password', [ProfileController::class, 'updatePassword']);
+
+        // 🚗 ئۆتۆمبێلەکانم + 🔧 مێژووی چاککردنەوە
+        Route::get('/vehicles', [VehicleController::class, 'index']);
+        Route::post('/vehicles', [VehicleController::class, 'store']);
+        Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->whereNumber('vehicle');
+        Route::put('/vehicles/{vehicle}', [VehicleController::class, 'update'])->whereNumber('vehicle');
+        Route::get('/vehicles/{vehicle}/history', [VehicleController::class, 'history'])->whereNumber('vehicle');
+
+        // 📅 نۆرە بۆ گەراج
+        Route::get('/appointments', [AppointmentController::class, 'index']);
+        Route::post('/appointments', [AppointmentController::class, 'store']);
+        Route::get('/appointments/{appointment}', [AppointmentController::class, 'show'])->whereNumber('appointment');
+        Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->whereNumber('appointment');
+
+        // 🚨 داواکاری چاککردنەوە (ئۆتۆمبێل لە شوێنێک تێکچووە)
+        Route::get('/repair-requests', [RepairRequestController::class, 'index']);
+        Route::post('/repair-requests', [RepairRequestController::class, 'store']);
+        Route::get('/repair-requests/{repairRequest}', [RepairRequestController::class, 'show'])->whereNumber('repairRequest');
+        Route::post('/repair-requests/{repairRequest}/cancel', [RepairRequestController::class, 'cancel'])->whereNumber('repairRequest');
+    });
+});

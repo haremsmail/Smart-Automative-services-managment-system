@@ -63,7 +63,8 @@ class AppointmentService
             $bay = $this->resolveBay($data['bay_id'] ?? null, $branchId, $req['bay_type'], $start, $end, $busy);
             $technicianId = $this->resolveTechnician($data['technician_id'] ?? null, $branchId, $start, $end, $req['skills'], $busy);
 
-            $isOnline = ($data['source'] ?? null) === 'online';
+            // نۆرەی کڕیار خۆی (ماڵپەڕ یان ئەپ) ← «چاوەڕێ» تا ڕاوێژکار پشتڕاستی دەکاتەوە
+            $isOnline = in_array($data['source'] ?? null, ['online', 'app'], true);
 
             $appointment = Appointment::create([
                 'public_token' => Str::random(40),

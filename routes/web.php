@@ -6,6 +6,8 @@ use App\Livewire\Appointments\Show as AppointmentShow;
 use App\Livewire\Audit\Index as AuditIndex;
 use App\Livewire\Booking\Create as BookingCreate;
 use App\Livewire\Booking\Manage as BookingManage;
+use App\Livewire\RepairRequests\Index as RepairRequestsIndex;
+use App\Livewire\RepairRequests\Show as RepairRequestShow;
 use App\Livewire\Scheduling\Bays as ServiceBays;
 use App\Livewire\Scheduling\Services as ServicesCatalog;
 use App\Livewire\Scheduling\Technicians as TechniciansSchedule;
@@ -88,4 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/services', ServicesCatalog::class)->name('services.index')->middleware('can:services.manage');
     Route::get('/bays', ServiceBays::class)->name('bays.index')->middleware('can:bays.manage');
     Route::get('/technicians', TechniciansSchedule::class)->name('technicians.index')->middleware('can:technicians.manage');
+
+    // 🚨 داواکاری چاککردنەوە (لە ئەپی کڕیارەوە دێت)
+    Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');
+    Route::get('/repair-requests/{repairRequest}', RepairRequestShow::class)->name('repair-requests.show')->middleware('can:repair_requests.view');
 });

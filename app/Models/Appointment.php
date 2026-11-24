@@ -37,6 +37,7 @@ class Appointment extends Model
         'walk_in' => 'بەبێ نۆرە (Walk-in)',
         'whatsapp' => 'واتسئاپ',
         'online' => 'ئۆنلاین',
+        'app' => 'ئەپی مۆبایل',
     ];
 
     protected $fillable = [

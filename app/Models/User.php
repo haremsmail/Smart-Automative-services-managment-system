@@ -8,11 +8,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /** ئەگەر ئەم هەژمارە هی کڕیار بێت (ئەپی مۆبایل)، پرۆفایلی کڕیارەکەی */
+    public function customer(): HasOne
+    {
+        return $this->hasOne(Customer::class);
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->role?->name === 'customer';
+    }
 
     /**
      * role_id لێرە نییە. ڕۆڵ تەنها لە ڕێگەی AccessService ەوە دەگۆڕدرێت،

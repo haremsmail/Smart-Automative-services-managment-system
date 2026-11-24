@@ -28,6 +28,8 @@ class Index extends Component
     public string $phone = '';
     public string $email = '';
     public string $address = '';
+    public string $latitude = '';   // 📍 بۆ دۆزینەوەی نزیکترین لق لە داواکاری چاککردنەوە
+    public string $longitude = '';
     public bool $is_active = true;
 
     public function mount(): void
@@ -56,6 +58,8 @@ class Index extends Component
         $this->phone = (string) $branch->phone;
         $this->email = (string) $branch->email;
         $this->address = (string) $branch->address;
+        $this->latitude = (string) $branch->latitude;
+        $this->longitude = (string) $branch->longitude;
         $this->is_active = $branch->is_active;
         $this->showForm = true;
     }
@@ -70,6 +74,8 @@ class Index extends Component
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:100'],
             'address' => ['nullable', 'string', 'max:1000'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'is_active' => ['boolean'],
         ]);
 
@@ -111,7 +117,7 @@ class Index extends Component
 
     private function resetForm(): void
     {
-        $this->reset('showForm', 'editingId', 'name', 'code', 'phone', 'email', 'address');
+        $this->reset('showForm', 'editingId', 'name', 'code', 'phone', 'email', 'address', 'latitude', 'longitude');
         $this->is_active = true;
         $this->resetErrorBag();
     }

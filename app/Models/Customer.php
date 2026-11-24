@@ -19,12 +19,17 @@ class Customer extends Model
 
     protected $fillable = [
         'user_id', 'customer_type', 'full_name', 'phone',
-        'whatsapp', 'email', 'address', 'tax_number', 'credit_limit', 'notes',
+        'whatsapp', 'email', 'address', 'latitude', 'longitude', 'tax_number', 'credit_limit', 'notes',
     ];
 
     protected function casts(): array
     {
-        return ['credit_limit' => 'decimal:2'];
+        return ['credit_limit' => 'decimal:2', 'latitude' => 'float', 'longitude' => 'float'];
+    }
+
+    public function repairRequests(): HasMany
+    {
+        return $this->hasMany(RepairRequest::class);
     }
 
     public function typeLabel(): string

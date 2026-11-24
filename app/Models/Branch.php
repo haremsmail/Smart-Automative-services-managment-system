@@ -9,11 +9,16 @@ class Branch extends Model
 {
     protected $table = 'branches';
 
-    protected $fillable = ['name', 'code', 'phone', 'email', 'address', 'is_active'];
+    protected $fillable = ['name', 'code', 'phone', 'email', 'address', 'latitude', 'longitude', 'is_active'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'latitude' => 'float', 'longitude' => 'float'];
+    }
+
+    public function hasLocation(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
     }
 
     public function users(): HasMany

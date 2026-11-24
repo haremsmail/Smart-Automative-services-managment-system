@@ -39,6 +39,10 @@ return [
             'appointments.view' => 'بینینی نۆرە و تابلۆی وۆرکشۆپ',
             'appointments.manage' => 'دانان، گۆڕین و سپاردنی نۆرە',
         ],
+        'repair_requests' => [
+            'repair_requests.view' => 'بینینی داواکارییەکانی چاککردنەوە (ئەپ)',
+            'repair_requests.manage' => 'وەرگرتن و ناردنی وەستا بۆ داواکاری چاککردنەوە',
+        ],
         'scheduling' => [
             'services.manage' => 'بەڕێوەبردنی خزمەتگوزاری و نرخ',
             'bays.manage' => 'بەڕێوەبردنی شوێنەکانی کار',
