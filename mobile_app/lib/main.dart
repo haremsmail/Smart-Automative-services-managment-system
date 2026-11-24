@@ -1,0 +1,87 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'core/api_client.dart';
+import 'core/theme.dart';
+import 'core/token_storage.dart';
+import 'data/api_service.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/home/home_shell.dart';
+import 'state/session.dart';
+
+/// 🚗 AutoMaster: ئەپی کڕیار
+///
+/// ڕێکخستن:  TokenStorage 🔐 ← ApiClient 🔌 ← ApiService ← Session 👤
+/// هەموو شاشەکان بە Provider دەگەنە ApiService و Session.
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final tokens = TokenStorage();
+  final api = ApiService(ApiClient(tokens));
+  final session = Session(tokens, api)..restore();
+
+  runApp(MultiProvider(
+    providers: [
+      Provider.value(value: api),
+      ChangeNotifierProvider.value(value: session),
+    ],
+    child: const AutoMasterApp(),
+  ));
+}
+
+class AutoMasterApp extends StatelessWidget {
+  const AutoMasterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'AutoMaster',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.system,
+
+        // کوردی ← ڕاست بۆ چەپ (RTL). Material کوردی (ckb) ی نییە، بۆیە عەرەبی بۆ دوگمە بنەڕەتییەکان.
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+
+        home: const _AuthGate(),
+      );
+}
+
+/// 🚪 دەروازە: ئەگەر هاتووەتە ژوورەوە ← سەرەکی، ئەگەر نا ← چوونەژوورەوە
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final status = context.watch<Session>().status;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: switch (status) {
+        SessionStatus.loading => const _Splash(),
+        SessionStatus.signedIn => const HomeShell(key: ValueKey('home')),
+        SessionStatus.signedOut => const LoginScreen(key: ValueKey('login')),
+      },
+    );
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        backgroundColor: AppTheme.primary,
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('AM', style: TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w900)),
+            SizedBox(height: 8),
+            Text('AutoMaster', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+            SizedBox(height: 32),
+            CircularProgressIndicator(color: Colors.white),
+          ]),
+        ),
+      );
+}

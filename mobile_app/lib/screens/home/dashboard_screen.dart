@@ -1,0 +1,227 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme.dart';
+import '../../data/api_service.dart';
+import '../../models/models.dart';
+import '../../state/session.dart';
+import '../../widgets/ui.dart';
+import '../appointments/book_appointment_screen.dart';
+import '../repair/new_repair_request_screen.dart';
+import '../repair/repair_requests_screen.dart';
+import '../repair/repair_tracking_screen.dart';
+
+/// 🏠 شاشەی سەرەکی: دوگمەی گەورەی 🚨، داواکارییە کراوەکان، نۆرەی داهاتوو
+class DashboardScreen extends StatefulWidget {
+  final void Function(int tab) onOpenTab;
+  const DashboardScreen({super.key, required this.onOpenTab});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  late Future<(List<RepairRequest>, List<Appointment>)> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<(List<RepairRequest>, List<Appointment>)> _load() async {
+    final api = context.read<ApiService>();
+    final results = await Future.wait([api.repairRequests(), api.appointments()]);
+    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>);
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _future = _load());
+    await _future;
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    if (mounted) _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = context.watch<Session>().customer?.firstName ?? '';
+
+    return Scaffold(
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView(padding: const EdgeInsets.all(20), children: [
+            Text('سڵاو $name 👋', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text('ئەمڕۆ چۆن یارمەتیت بدەین؟', style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+            const SizedBox(height: 20),
+
+            // 🚨 دوگمەی گەورەی فریاکەوتن
+            _SosCard(onTap: () => _open(const NewRepairRequestScreen())),
+            const SizedBox(height: 14),
+
+            Row(children: [
+              Expanded(child: _QuickAction(icon: Icons.event_available, label: 'نۆرە بگرە', color: AppTheme.primary, onTap: () => _open(const BookAppointmentScreen()))),
+              const SizedBox(width: 12),
+              Expanded(child: _QuickAction(icon: Icons.directions_car, label: 'ئۆتۆمبێلەکانم', color: AppTheme.success, onTap: () => widget.onOpenTab(1))),
+            ]),
+            const SizedBox(height: 24),
+
+            FutureBuilder(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: LoadingView());
+                if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
+
+                final (requests, appointments) = snap.data!;
+                final open = requests.where((r) => r.isOpen).toList();
+                final upcoming = appointments.where((a) => a.isActive).toList()
+                  ..sort((a, b) => (a.scheduledAt ?? DateTime(0)).compareTo(b.scheduledAt ?? DateTime(0)));
+
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (open.isNotEmpty) ...[
+                    const SectionTitle('🚨 داواکارییە کراوەکان'),
+                    for (final r in open) ...[RepairRequestCard(request: r, onTap: () => _open(RepairTrackingScreen(requestId: r.id))), const SizedBox(height: 10)],
+                    const SizedBox(height: 14),
+                  ],
+                  SectionTitle('📅 نۆرەی داهاتوو', trailing: TextButton(onPressed: () => widget.onOpenTab(2), child: const Text('هەموو'))),
+                  if (upcoming.isEmpty)
+                    Card(child: ListTile(leading: const Text('🗓️', style: TextStyle(fontSize: 26)), title: const Text('هیچ نۆرەیەکت نییە'), subtitle: const Text('کلیک بکە بۆ گرتنی نۆرە'), onTap: () => _open(const BookAppointmentScreen())))
+                  else
+                    _AppointmentTile(upcoming.first),
+                  const SizedBox(height: 14),
+                  if (requests.any((r) => !r.isOpen))
+                    TextButton.icon(onPressed: () => _open(const RepairRequestsScreen()), icon: const Icon(Icons.history), label: const Text('مێژووی داواکارییەکانی چاککردنەوە')),
+                ]);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _SosCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SosCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            padding: const EdgeInsets.all(22),
+            decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFE11D48), Color(0xFFF97316)], begin: Alignment.topRight, end: Alignment.bottomLeft)),
+            child: Row(children: [
+              Container(
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .2), shape: BoxShape.circle),
+                child: const Text('🚨', style: TextStyle(fontSize: 30)),
+              ),
+              const SizedBox(width: 16),
+              const Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('ئۆتۆمبێلەکەم تێکچووە', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                  SizedBox(height: 4),
+                  Text('شوێنەکەت بنێرە، نزیکترین وەستا دێت', style: TextStyle(color: Colors.white, fontSize: 13)),
+                ]),
+              ),
+              const Icon(Icons.chevron_left, color: Colors.white, size: 30),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _QuickAction({required this.icon, required this.label, required this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Column(children: [
+              CircleAvatar(radius: 22, backgroundColor: color.withValues(alpha: .12), child: Icon(icon, color: color)),
+              const SizedBox(height: 8),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _AppointmentTile extends StatelessWidget {
+  final Appointment a;
+  const _AppointmentTile(this.a);
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
+            Container(
+              width: 56,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
+              child: Column(children: [
+                Text('${a.scheduledAt?.day ?? ''}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppTheme.primary)),
+                Text(a.scheduledAt == null ? '' : '${a.scheduledAt!.hour.toString().padLeft(2, '0')}:${a.scheduledAt!.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 12, color: AppTheme.primary)),
+              ]),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.services.map((s) => s['name']).join('، '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text('${kuDate(a.scheduledAt)} · ${a.vehiclePlate ?? ''}', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+              ]),
+            ),
+            StatusChip(status: a.status, label: a.statusLabel),
+          ]),
+        ),
+      );
+}
+
+/// کارتی داواکاری چاککردنەوە (لە سەرەکی و لیستی مێژوو بەکاردێت)
+class RepairRequestCard extends StatelessWidget {
+  final RepairRequest request;
+  final VoidCallback onTap;
+  const RepairRequestCard({super.key, required this.request, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              CircleAvatar(backgroundColor: statusColor(request.status).withValues(alpha: .12), child: Icon(Icons.car_crash_outlined, color: statusColor(request.status))),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${request.issueLabel} · ${request.vehiclePlate ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text('${request.reference} · ${kuDateTime(request.createdAt)}', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                ]),
+              ),
+              StatusChip(status: request.status, label: request.statusLabel),
+            ]),
+          ),
+        ),
+      );
+}
