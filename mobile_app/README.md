@@ -38,23 +38,48 @@ cd mobile_app
 flutter run -d chrome --dart-define=API_URL=http://localhost:8000/api/v1
 ```
 
-**ب) Android Emulator:**
+**ب) 🤖 Android Emulator:**
 ```bash
-flutter run --dart-define=API_URL=http://10.0.2.2:8000/api/v1
+flutter run
 ```
-(`10.0.2.2` = کۆمپیوتەرەکەت لە ناو Emulator ەوە)
+(ناونیشان خۆکارانە `10.0.2.2` ە، واتە کۆمپیوتەرەکەت لە ناو Emulator ەوە)
 
-**ج) مۆبایلی ڕاستەقینە (هەمان Wi-Fi):**
+**ج) 🍎 iOS Simulator (تەنها لەسەر Mac):**
+```bash
+open -a Simulator
+flutter run
+```
+(ناونیشان خۆکارانە `localhost` ە)
+
+**د) 📱 مۆبایلی ڕاستەقینە، Android یان iPhone (هەمان Wi-Fi):**
 ```bash
 ipconfig                      # IPv4 ی کۆمپیوتەرەکەت بدۆزەرەوە، بۆ نموونە 192.168.1.10
 flutter run --dart-define=API_URL=http://192.168.1.10:8000/api/v1
 ```
 
-### ٣. دروستکردنی APK
-```bash
-flutter build apk --release --dart-define=API_URL=https://دۆمەینەکەت/api/v1
-# ← build/app/outputs/flutter-apk/app-release.apk
-```
+### ٣. دروستکردن بۆ بڵاوکردنەوە
+
+| پلاتفۆرم | فەرمان | ئەنجام |
+|---|---|---|
+| 🤖 Android | `flutter build apk --release --split-per-abi --dart-define=API_URL=https://دۆمەینەکەت/api/v1` | `build/app/outputs/flutter-apk/*.apk` |
+| 🤖 Google Play | `flutter build appbundle --release --dart-define=API_URL=...` | `.aab` |
+| 🍎 iOS | `flutter build ipa --release --dart-define=API_URL=...` (لەسەر Mac + هەژماری Apple Developer) | `.ipa` بۆ App Store |
+
+### 🍎 iOS بەبێ Mac؟
+Windows ناتوانێت iOS دروست بکات. چارەسەر: **GitHub Actions** (`.github/workflows/mobile-app.yml`):
+- هەر push ێک کە `mobile_app` بگۆڕێت ← GitHub لەسەر **Mac ی خۆی** ئەپەکە بۆ iOS و Android دروست دەکات ✅
+- ئەنجام لە GitHub ← **Actions** ← **Mobile App** ← **Artifacts**
+- بۆ دانان لەسەر iPhone ی ڕاستەقینە یان App Store، هەژماری **Apple Developer** (٩٩ دۆلار لە ساڵێکدا) پێویستە بۆ واژۆکردن
+
+### ✅ جیاوازی نێوان Android و iOS لەم ئەپەدا
+| | 🤖 Android | 🍎 iOS |
+|---|---|---|
+| کۆدی Dart | هەمان کۆد ✅ | هەمان کۆد ✅ |
+| 🔐 Token | Keystore | Keychain (تەنها ئەم ئامێرە، نەک iCloud) |
+| 📍 مۆڵەتی شوێن | `AndroidManifest.xml` | `Info.plist` ← `NSLocationWhenInUseUsageDescription` |
+| 🌐 http بۆ گەشەپێدان | تەنها لە Debug | تەنها تۆڕی ناوخۆیی (`NSAllowsLocalNetworking`) |
+| 📞 پەیوەندی | `tel:` لە `<queries>` | `tel` لە `LSApplicationQueriesSchemes` |
+| کەمترین وەشان | Android 5+ | iOS 15+ |
 
 ## 🧪 تێست
 ```bash

@@ -6,6 +6,17 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- 🔐 تەنها تۆڕی ناوخۆیی (localhost، 192.168.x.x) بە http.
+		     هەموو ماڵپەڕێکی ئینتەرنێت هەر دەبێت https بێت. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>بۆ ناردنی شوێنی ئۆتۆمبێلە تێکچووەکەت بۆ گەراج، بۆ ئەوەی وەستا بتدۆزێتەوە.</string>
 	<key>CFBundleDisplayName</key>
