@@ -81,8 +81,11 @@
              class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden">
         </div>
 
-        {{-- SIDEBAR --}}
-        <aside :class="sidebarOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0'"
+        {{-- SIDEBAR: لە مۆبایل دەشاردرێتەوە بۆ لای ڕاست (کوردی/عەرەبی) یان چەپ (ئینگلیزی)؛ لە کۆمپیوتەر هەمیشە دیارە --}}
+        @php
+            $hideSidebar = \App\Http\Middleware\SetLocale::dir() === 'rtl' ? 'translate-x-full' : '-translate-x-full';
+        @endphp
+        <aside :class="sidebarOpen ? 'translate-x-0' : '{{ $hideSidebar }} lg:translate-x-0'"
                class="fixed inset-y-0 start-0 z-50 flex w-72 flex-col justify-between border-e border-slate-200 bg-white transition-transform duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0">
             
             {{-- Sidebar Top: Brand & Logo --}}
@@ -97,6 +100,9 @@
                             <span class="block text-[10px] font-semibold text-slate-400 dark:text-slate-500">{{ __('DMS • وۆرکشۆپی زیرەک') }}</span>
                         </div>
                     </a>
+
+                    {{-- 🌍 زمان (کۆمپیوتەر) --}}
+                    <div class="hidden lg:block"><x-language-switcher /></div>
 
                     {{-- Close Button for Mobile --}}
                     <button @click="sidebarOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 lg:hidden">

@@ -47,6 +47,23 @@ class LanguageTest extends TestCase
             ->assertSee('تسجيل الدخول إلى نظام إدارة الورشة');
     }
 
+    /** 🐞 ڕێگری لە دووبارەبوونەوە: لیستی لای تەنیشت دەبێت لە کۆمپیوتەر هەمیشە دیار بێت */
+    public function test_sidebar_stays_visible_on_desktop_in_every_language(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $admin = User::create(['name' => 'Admin', 'email' => 'a@t.test', 'password' => 'password123', 'status' => 'active']);
+        $admin->forceFill(['role_id' => \App\Models\Role::where('name', 'admin')->value('id')])->save();
+        $this->actingAs($admin);
+
+        foreach (['ku' => "'translate-x-full lg:translate-x-0'", 'ar' => "'translate-x-full lg:translate-x-0'", 'en' => "'-translate-x-full lg:translate-x-0'"] as $lang => $hidden) {
+            $this->get("/lang/{$lang}");
+            $html = $this->get('/users')->assertOk()->getContent();
+            $this->assertStringContainsString($hidden, $html);
+            $this->assertStringNotContainsString('rtl:translate-x-full', $html);
+            $this->assertStringContainsString('aria-label="', $html); // دوگمەی زمان هەیە
+        }
+    }
+
     public function test_unknown_language_is_rejected(): void
     {
         $this->get('/lang/fr')->assertNotFound();
