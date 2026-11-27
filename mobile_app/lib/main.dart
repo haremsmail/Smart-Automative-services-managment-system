@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
+import 'core/i18n.dart';
 import 'core/theme.dart';
 import 'core/token_storage.dart';
 import 'data/api_service.dart';
@@ -13,8 +14,12 @@ import 'state/session.dart';
 ///
 /// ڕێکخستن:  TokenStorage 🔐 ← ApiClient 🔌 ← ApiService ← Session 👤
 /// هەموو شاشەکان بە Provider دەگەنە ApiService و Session.
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // 🌍 زمانی هەڵگیراو پێش کردنەوەی یەکەم شاشە
+  final i18n = I18n();
+  await i18n.load();
 
   final tokens = TokenStorage();
   //auayan waku balgay chuna zhurauary kryaryar
@@ -25,6 +30,7 @@ void main() {
     //auayn bo auaya haman seesion app bakar bene
     providers: [
       Provider.value(value: api),
+      ChangeNotifierProvider.value(value: i18n),
       ChangeNotifierProvider.value(value: session),
     ],
     child: const AutoMasterApp(),
@@ -35,20 +41,26 @@ class AutoMasterApp extends StatelessWidget {
   const AutoMasterApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) {
+    // کاتێک زمان دەگۆڕێت ← هەموو ئەپ دووبارە دروست دەبێتەوە (ڕاست/چەپ + دەقەکان)
+    final lang = context.watch<I18n>().lang;
+
+    return MaterialApp(
+        key: ValueKey(lang),
         title: 'AutoMaster',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.system,
 
-        // کوردی ← ڕاست بۆ چەپ (RTL). Material کوردی (ckb) ی نییە، بۆیە عەرەبی بۆ دوگمە بنەڕەتییەکان.
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar')],
+        // کوردی و عەرەبی ← ڕاست بۆ چەپ (RTL)، ئینگلیزی ← چەپ بۆ ڕاست (LTR)
+        locale: lang.materialLocale,
+        supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
 
         home: const _AuthGate(),
       );
+  }
 }
 
 /// 🚪 دەروازە: ئەگەر هاتووەتە ژوورەوە ← سەرەکی، ئەگەر نا ← چوونەژوورەوە

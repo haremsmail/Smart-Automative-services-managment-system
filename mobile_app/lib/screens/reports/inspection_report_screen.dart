@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/i18n.dart';
 
 import '../../core/theme.dart';
 import '../../data/api_service.dart';
@@ -30,7 +31,7 @@ class _InspectionReportScreenState extends State<InspectionReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ڕاپۆرتی تەندروستی')),
+        appBar: AppBar(title: Text(tr('ڕاپۆرتی تەندروستی'))),
         body: FutureBuilder(
           future: _future,
           builder: (context, snap) {
@@ -50,7 +51,7 @@ class _InspectionReportScreenState extends State<InspectionReportScreen> {
                     Text('${r.reference} · ${r.vehiclePlate ?? ''}', style: TextStyle(color: Theme.of(context).colorScheme.outline)),
                     const SizedBox(height: 10),
                     Text('$score', style: TextStyle(fontSize: 56, fontWeight: FontWeight.w900, color: _scoreColor(score))),
-                    const Text('نمرەی تەندروستی لە ١٠٠', style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text(tr('نمرەی تەندروستی لە ١٠٠'), style: TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       _Count('🟢', r.good, AppTheme.success),
@@ -71,18 +72,18 @@ class _InspectionReportScreenState extends State<InspectionReportScreen> {
               ),
               if (attention.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const SectionTitle('⚠️ پێویستیان بە سەرنجە'),
+                SectionTitle(tr('⚠️ پێویستیان بە سەرنجە')),
                 for (final item in attention) ...[_AttentionCard(item: item), const SizedBox(height: 10)],
               ],
               const SizedBox(height: 8),
               Card(
                 child: ExpansionTile(
-                  title: Text('📋 هەموو خاڵەکان (${r.items.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(tr('📋 هەموو خاڵەکان ({count})', {'count': r.items.length}), style: const TextStyle(fontWeight: FontWeight.w700)),
                   children: [for (final i in r.items) ListTile(dense: true, title: Text(i.name), subtitle: i.category == null ? null : Text(i.category!), trailing: Text(i.emoji))],
                 ),
               ),
               if (r.inspector != null)
-                Padding(padding: const EdgeInsets.only(top: 12), child: Text('پشکنەر: ${r.inspector}', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline))),
+                Padding(padding: const EdgeInsets.only(top: 12), child: Text(tr('پشکنەر: {name}', {'name': r.inspector}), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline))),
             ]);
           },
         ),
@@ -151,7 +152,7 @@ class _MediaThumb extends StatelessWidget {
               ? InkWell(
                   // 🎥 ڤیدیۆ لە ڤیدیۆ پلەیەری مۆبایل دەکرێتەوە
                   onTap: () => launchUrl(Uri.parse(media.url), mode: LaunchMode.externalApplication),
-                  child: Container(color: Colors.black87, alignment: Alignment.center, child: const Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.play_circle_fill, color: Colors.white, size: 46), Text('ڤیدیۆ', style: TextStyle(color: Colors.white))])),
+                  child: Container(color: Colors.black87, alignment: Alignment.center, child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.play_circle_fill, color: Colors.white, size: 46), Text(tr('ڤیدیۆ'), style: TextStyle(color: Colors.white))])),
                 )
               : Stack(fit: StackFit.expand, children: [
                   Image.network(media.url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0x11000000), child: Icon(Icons.broken_image_outlined))),

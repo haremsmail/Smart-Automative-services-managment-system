@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
@@ -53,9 +54,9 @@ class _EstimateScreenState extends State<EstimateScreen> {
     final approved = _decisions.values.where((d) => d == 'approved').length;
     final ok = await confirmDialog(
       context,
-      'ناردنی بڕیار',
-      '$approved لە ${_estimate!.lines.length} کار پەسەند دەکەیت بە ${money(_selectedTotal)}. دڵنیایت؟',
-      confirm: 'بەڵێ، بینێرە',
+      tr('ناردنی بڕیار'),
+      tr('{approved} لە {count} کار پەسەند دەکەیت بە {total}. دڵنیایت؟', {'approved': approved, 'count': _estimate!.lines.length, 'total': money(_selectedTotal)}),
+      confirm: tr('بەڵێ، بینێرە'),
     );
     if (!ok || !mounted) return;
 
@@ -64,7 +65,7 @@ class _EstimateScreenState extends State<EstimateScreen> {
       final e = await context.read<ApiService>().decideEstimate(widget.estimateId, _decisions);
       if (!mounted) return;
       setState(() => _estimate = e);
-      showMessage(context, '🙏 سوپاس! بڕیارەکەت گەیشتە گەراج');
+      showMessage(context, tr('🙏 سوپاس! بڕیارەکەت گەیشتە گەراج'));
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e);
     } finally {
@@ -77,7 +78,7 @@ class _EstimateScreenState extends State<EstimateScreen> {
     final e = _estimate;
 
     return Scaffold(
-      appBar: AppBar(title: Text(e?.number ?? 'پەسەندکردن')),
+      appBar: AppBar(title: Text(e?.number ?? tr('پەسەندکردن'))),
       body: e == null
           ? (_error != null ? ErrorView(error: _error!, onRetry: _load) : const LoadingView())
           : RefreshIndicator(
@@ -94,9 +95,9 @@ class _EstimateScreenState extends State<EstimateScreen> {
                       if (e.vehicleTitle != null) Text(e.vehicleTitle!, style: TextStyle(color: Theme.of(context).colorScheme.outline)),
                       const SizedBox(height: 12),
                       Row(children: [
-                        _Stat(label: 'کۆی گشتی', value: money(e.grandTotal)),
-                        if (e.totalHours > 0) _Stat(label: 'کات', value: '${_hours(e.totalHours)} کاتژمێر'),
-                        if (!e.awaitingDecision) _Stat(label: 'پەسەندکراو', value: money(e.approvedTotal), color: AppTheme.success),
+                        _Stat(label: tr('کۆی گشتی'), value: money(e.grandTotal)),
+                        if (e.totalHours > 0) _Stat(label: tr('کات'), value: tr('{hours} کاتژمێر', {'hours': _hours(e.totalHours)})),
+                        if (!e.awaitingDecision) _Stat(label: tr('پەسەندکراو'), value: money(e.approvedTotal), color: AppTheme.success),
                       ]),
                       if (e.advisorNotes != null) ...[
                         const SizedBox(height: 12),
@@ -111,16 +112,16 @@ class _EstimateScreenState extends State<EstimateScreen> {
                         TextButton.icon(
                           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => InspectionReportScreen(inspectionId: e.inspectionId!))),
                           icon: const Icon(Icons.fact_check_outlined),
-                          label: const Text('بینینی ڕاپۆرتی پشکنین و وێنەکان'),
+                          label: Text(tr('بینینی ڕاپۆرتی پشکنین و وێنەکان')),
                         ),
                       if (e.awaitingDecision && e.expiresAt != null)
-                        Text('⏳ تا ${kuDate(e.expiresAt)} کارایە', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                        Text(tr('⏳ تا {date} کارایە', {'date': kuDate(e.expiresAt)}), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
                     ]),
                   ),
                 ),
                 const SizedBox(height: 12),
                 Row(children: [
-                  const Expanded(child: SectionTitle('🔧 کارە پێشنیارکراوەکان')),
+                  Expanded(child: SectionTitle(tr('🔧 کارە پێشنیارکراوەکان'))),
                   if (e.awaitingDecision)
                     TextButton(
                       onPressed: () => setState(() {
@@ -128,20 +129,20 @@ class _EstimateScreenState extends State<EstimateScreen> {
                           _decisions[l.id] = 'approved';
                         }
                       }),
-                      child: const Text('✅ هەمووی'),
+                      child: Text(tr('✅ هەمووی')),
                     ),
                 ]),
                 for (final line in e.lines) ...[_LineCard(line: line, open: e.awaitingDecision, decision: _decisions[line.id], onChoose: (d) => setState(() => _decisions[line.id] = d)), const SizedBox(height: 10)],
                 if (e.awaitingDecision) ...[
                   const SizedBox(height: 8),
-                  Text('کۆی پەسەندکراو: ${money(_selectedTotal)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.success)),
+                  Text(tr('کۆی پەسەندکراو: {total}', {'total': money(_selectedTotal)}), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.success)),
                   const SizedBox(height: 10),
                   FilledButton(
                     onPressed: _allChosen && !_sending ? _submit : null,
                     style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-                    child: Text(_sending ? 'ناردن...' : 'ناردنی بڕیارەکەم ✓'),
+                    child: Text(_sending ? tr('ناردن...') : tr('ناردنی بڕیارەکەم ✓')),
                   ),
-                  if (!_allChosen) Padding(padding: const EdgeInsets.only(top: 8), child: Text('بۆ هەموو کارەکان «پەسەند» یان «نا» هەڵبژێرە.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline))),
+                  if (!_allChosen) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('بۆ هەموو کارەکان «پەسەند» یان «نا» هەڵبژێرە.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline))),
                 ],
               ]),
             ),
@@ -201,18 +202,18 @@ class _LineCard extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: d == 'approved'
-                    ? FilledButton(onPressed: () => onChoose('approved'), style: FilledButton.styleFrom(backgroundColor: AppTheme.success), child: const Text('✅ پەسەند'))
-                    : OutlinedButton(onPressed: () => onChoose('approved'), child: const Text('✅ پەسەند')),
+                    ? FilledButton(onPressed: () => onChoose('approved'), style: FilledButton.styleFrom(backgroundColor: AppTheme.success), child: Text(tr('✅ پەسەند')))
+                    : OutlinedButton(onPressed: () => onChoose('approved'), child: Text(tr('✅ پەسەند'))),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: d == 'declined'
-                    ? FilledButton(onPressed: () => onChoose('declined'), style: FilledButton.styleFrom(backgroundColor: const Color(0xFF64748B)), child: const Text('❌ نا، سوپاس'))
-                    : OutlinedButton(onPressed: () => onChoose('declined'), child: const Text('❌ نا، سوپاس')),
+                    ? FilledButton(onPressed: () => onChoose('declined'), style: FilledButton.styleFrom(backgroundColor: const Color(0xFF64748B)), child: Text(tr('❌ نا، سوپاس')))
+                    : OutlinedButton(onPressed: () => onChoose('declined'), child: Text(tr('❌ نا، سوپاس'))),
               ),
             ])
           else
-            Text(switch (line.decision) { 'approved' => '✅ پەسەندکرا', 'declined' => '❌ ڕەتکرایەوە', _ => '⏳ چاوەڕێ' }, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(switch (line.decision) { 'approved' => tr('✅ پەسەندکرا'), 'declined' => tr('❌ ڕەتکرایەوە'), _ => tr('⏳ چاوەڕێ') }, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
       ),
     );

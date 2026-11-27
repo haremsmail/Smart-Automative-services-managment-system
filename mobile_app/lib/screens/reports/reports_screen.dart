@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/theme.dart';
 import '../../data/api_service.dart';
@@ -43,7 +44,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ڕاپۆرت و پەسەندکردن')),
+        appBar: AppBar(title: Text(tr('ڕاپۆرت و پەسەندکردن'))),
         body: RefreshIndicator(
           onRefresh: _refresh,
           child: FutureBuilder(
@@ -54,20 +55,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
               final (estimates, reports) = snap.data!;
 
               if (estimates.isEmpty && reports.isEmpty) {
-                return ListView(children: const [
+                return ListView(children: [
                   SizedBox(height: 80),
-                  EmptyState(emoji: '📄', title: 'هێشتا هیچ ڕاپۆرتێک نییە', subtitle: 'کاتێک گەراج ئۆتۆمبێلەکەت دەپشکنێت، ڕاپۆرت و نرخ لێرە دەردەکەون.'),
+                  EmptyState(emoji: '📄', title: tr('هێشتا هیچ ڕاپۆرتێک نییە'), subtitle: tr('کاتێک گەراج ئۆتۆمبێلەکەت دەپشکنێت، ڕاپۆرت و نرخ لێرە دەردەکەون.')),
                 ]);
               }
 
               return ListView(padding: const EdgeInsets.all(20), children: [
                 if (estimates.isNotEmpty) ...[
-                  const SectionTitle('💬 خەمڵاندن و پەسەندکردن'),
+                  SectionTitle(tr('💬 خەمڵاندن و پەسەندکردن')),
                   for (final e in estimates) ...[EstimateCard(estimate: e, onTap: () => _open(EstimateScreen(estimateId: e.id))), const SizedBox(height: 10)],
                   const SizedBox(height: 14),
                 ],
                 if (reports.isNotEmpty) ...[
-                  const SectionTitle('🔍 ڕاپۆرتی پشکنین'),
+                  SectionTitle(tr('🔍 ڕاپۆرتی پشکنین')),
                   for (final r in reports)
                     Card(
                       child: ListTile(
@@ -78,7 +79,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         title: Text('${r.vehiclePlate ?? ''} · ${r.reference}', style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text('🟢 ${r.good}  🟡 ${r.fair}  🔴 ${r.poor} · ${kuDate(r.sentAt)}'),
-                        trailing: const Icon(Icons.chevron_left),
+                        trailing: const Icon(Icons.chevron_right),
                         onTap: () => _open(InspectionReportScreen(inspectionId: r.id)),
                       ),
                     ),
@@ -105,9 +106,9 @@ class EstimateCard extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: Text(waiting ? '💬' : '🧾', style: const TextStyle(fontSize: 26)),
-        title: Text(waiting ? 'گەراج چاوەڕێی پەسەندکردنی تۆیە' : estimate.statusLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${estimate.vehiclePlate ?? ''} · ${money(estimate.grandTotal)} · ${estimate.lines.length} کار'),
-        trailing: const Icon(Icons.chevron_left),
+        title: Text(waiting ? tr('گەراج چاوەڕێی پەسەندکردنی تۆیە') : estimate.statusLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text('${estimate.vehiclePlate ?? ''} · ${money(estimate.grandTotal)} · ${tr('{count} کار', {'count': estimate.lines.length})}'),
+        trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
     );

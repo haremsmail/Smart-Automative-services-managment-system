@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../data/api_service.dart';
 import '../../models/models.dart';
@@ -25,14 +26,14 @@ class _RepairRequestsScreenState extends State<RepairRequestsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('داواکارییەکانم')),
+        appBar: AppBar(title: Text(tr('داواکارییەکانم'))),
         body: FutureBuilder(
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const LoadingView();
             if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
             final list = snap.data!;
-            if (list.isEmpty) return const EmptyState(emoji: '🛡️', title: 'هیچ داواکارییەکت نییە', subtitle: 'هیوادارین هەرگیز پێویستت پێی نەبێت!');
+            if (list.isEmpty) return EmptyState(emoji: '🛡️', title: tr('هیچ داواکارییەکت نییە'), subtitle: tr('هیوادارین هەرگیز پێویستت پێی نەبێت!'));
 
             return RefreshIndicator(
               onRefresh: _refresh,

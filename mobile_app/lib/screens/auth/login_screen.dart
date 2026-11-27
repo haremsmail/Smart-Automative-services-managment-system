@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../state/session.dart';
@@ -51,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: SingleChildScrollView(
           child: Column(children: [
-            const AuthHeader(title: 'بەخێربێیتەوە 👋', subtitle: 'بچۆ ژوورەوە بۆ بەڕێوەبردنی ئۆتۆمبێلەکانت'),
+            AuthHeader(title: tr('بەخێربێیتەوە 👋'), subtitle: tr('بچۆ ژوورەوە بۆ بەڕێوەبردنی ئۆتۆمبێلەکانت')),
             Padding(
               padding: const EdgeInsets.all(24),
               child: Form(
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       autofillHints: const [AutofillHints.telephoneNumber],
                       validator: validatePhone,
                       decoration: InputDecoration(
-                        labelText: 'ژمارەی تەلەفۆن',
+                        labelText: tr('ژمارەی تەلەفۆن'),
                         hintText: '0750 123 4567',
                         prefixIcon: const Icon(Icons.phone_outlined),
                         errorText: _errors['phone'],
@@ -77,21 +78,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _password,
                       action: TextInputAction.done,
                       errorText: _errors['password'],
-                      validator: (v) => (v ?? '').isEmpty ? 'پاسوۆرد بنووسە.' : null,
+                      validator: (v) => (v ?? '').isEmpty ? tr('پاسوۆرد بنووسە.') : null,
                     ),
                     const SizedBox(height: 28),
                     FilledButton(
                       onPressed: _busy ? null : _submit,
                       child: _busy
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                          : const Text('چوونەژوورەوە'),
+                          : Text(tr('چوونەژوورەوە')),
                     ),
                     const SizedBox(height: 20),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Text('هەژمارت نییە؟'),
+                      Text(tr('هەژمارت نییە؟')),
                       TextButton(
                         onPressed: _busy ? null : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                        child: const Text('تۆمارکردن', style: TextStyle(fontWeight: FontWeight.w800)),
+                        child: Text(tr('تۆمارکردن'), style: TextStyle(fontWeight: FontWeight.w800)),
                       ),
                     ]),
                   ]),

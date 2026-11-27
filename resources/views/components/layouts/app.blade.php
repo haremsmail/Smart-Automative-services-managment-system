@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ku" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Http\Middleware\SetLocale::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'AutoMaster DMS' }} | سیستەمی بەڕێوەبردنی وۆرکشۆپ</title>
+    <title>{{ __((string) ($title ?? 'AutoMaster DMS')) }} | {{ __('سیستەمی بەڕێوەبردنی وۆرکشۆپ') }}</title>
     
     {{-- Dark Mode Early Initializer --}}
     <script>
@@ -17,7 +17,7 @@
     {{-- Vazirmatn Kurdish / Arabic Font --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -26,7 +26,7 @@
         }
     </script>
     <style>
-        body { font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif; }
+        body { font-family: {!! app()->getLocale() === 'en' ? "'Inter', 'Vazirmatn'" : "'Vazirmatn'" !!}, system-ui, -apple-system, sans-serif; }
         [x-cloak] { display: none !important; }
     </style>
     @livewireStyles
@@ -82,8 +82,8 @@
         </div>
 
         {{-- SIDEBAR --}}
-        <aside :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'"
-               class="fixed inset-y-0 right-0 z-50 flex w-72 flex-col justify-between border-l border-slate-200 bg-white transition-transform duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0">
+        <aside :class="sidebarOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0'"
+               class="fixed inset-y-0 start-0 z-50 flex w-72 flex-col justify-between border-e border-slate-200 bg-white transition-transform duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0">
             
             {{-- Sidebar Top: Brand & Logo --}}
             <div>
@@ -94,7 +94,7 @@
                         </div>
                         <div>
                             <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white">Auto<span class="text-blue-600 dark:text-blue-400">Master</span></span>
-                            <span class="block text-[10px] font-semibold text-slate-400 dark:text-slate-500">DMS • وۆرکشۆپی زیرەک</span>
+                            <span class="block text-[10px] font-semibold text-slate-400 dark:text-slate-500">{{ __('DMS • وۆرکشۆپی زیرەک') }}</span>
                         </div>
                     </a>
 
@@ -111,7 +111,7 @@
                     {{-- Module 1: IAM & System --}}
                     <div>
                         <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            M1 · بەکارهێنەران و دەسەڵات (IAM)
+                            {{ __('M1 · بەکارهێنەران و دەسەڵات (IAM)') }}
                         </div>
                         <nav class="space-y-1">
                             @can('users.view')
@@ -120,7 +120,7 @@
                                     <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('users.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                     </svg>
-                                    <span>کارمەندان (Users)</span>
+                                    <span>{{ __('کارمەندان (Users)') }}</span>
                                 </a>
                             @endcan
 
@@ -130,7 +130,7 @@
                                     <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('roles.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                     </svg>
-                                    <span>ڕۆڵ و دەسەڵات (Roles)</span>
+                                    <span>{{ __('ڕۆڵ و دەسەڵات (Roles)') }}</span>
                                 </a>
                             @endcan
 
@@ -140,7 +140,7 @@
                                     <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('branches.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>
-                                    <span>لقەکان (Branches)</span>
+                                    <span>{{ __('لقەکان (Branches)') }}</span>
                                 </a>
                             @endcan
 
@@ -150,7 +150,7 @@
                                     <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('audit.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
-                                    <span>تۆماری چاودێری (Audit)</span>
+                                    <span>{{ __('تۆماری چاودێری (Audit)') }}</span>
                                 </a>
                             @endcan
                         </nav>
@@ -160,7 +160,7 @@
                     @canany(['customers.view', 'vehicles.view'])
                         <div>
                             <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                M2 · کڕیار و ئۆتۆمبێل
+                                {{ __('M2 · کڕیار و ئۆتۆمبێل') }}
                             </div>
                             <nav class="space-y-1">
                                 @can('customers.view')
@@ -169,7 +169,7 @@
                                         <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('customers.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                                         </svg>
-                                        <span>کڕیاران (Customers)</span>
+                                        <span>{{ __('کڕیاران (Customers)') }}</span>
                                     </a>
                                 @endcan
 
@@ -179,7 +179,7 @@
                                         <svg class="h-4 w-4 shrink-0 {{ request()->routeIs('vehicles.*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 11-4 0 2 2 0 014 0zm12 0a2 2 0 11-4 0 2 2 0 014 0zM4 17H3v-5l2-5h11l3 5h2v5h-1M8 17h8M5 12h14"/>
                                         </svg>
-                                        <span>ئۆتۆمبێلەکان (Vehicles)</span>
+                                        <span>{{ __('ئۆتۆمبێلەکان (Vehicles)') }}</span>
                                     </a>
                                 @endcan
                             </nav>
@@ -190,17 +190,17 @@
                     @canany(['appointments.view', 'repair_requests.view', 'services.manage', 'bays.manage', 'technicians.manage'])
                         @php
                             $m3 = [
-                                ['appointments.view', 'appointments.board', 'appointments.*', 'تابلۆی نۆرەکان', 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
-                                ['repair_requests.view', 'repair-requests.index', 'repair-requests.*', '🚨 داواکاری چاککردنەوە', 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'],
-                                ['repair_requests.view', 'my-jobs', 'my-jobs', '🧰 کاری من (وەستا)', 'M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z'],
-                                ['technicians.manage', 'technicians.index', 'technicians.*', 'وەستاکان و شەفت', 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-                                ['bays.manage', 'bays.index', 'bays.*', 'شوێنەکانی کار', 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5'],
-                                ['services.manage', 'services.index', 'services.*', 'خزمەتگوزاری و نرخ', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
+                                ['appointments.view', 'appointments.board', 'appointments.*', __('تابلۆی نۆرەکان'), 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                                ['repair_requests.view', 'repair-requests.index', 'repair-requests.*', __('🚨 داواکاری چاککردنەوە'), 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'],
+                                ['repair_requests.view', 'my-jobs', 'my-jobs', __('🧰 کاری من (وەستا)'), 'M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z'],
+                                ['technicians.manage', 'technicians.index', 'technicians.*', __('وەستاکان و شەفت'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
+                                ['bays.manage', 'bays.index', 'bays.*', __('شوێنەکانی کار'), 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5'],
+                                ['services.manage', 'services.index', 'services.*', __('خزمەتگوزاری و نرخ'), 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
                             ];
                         @endphp
                         <div>
                             <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                M3 · نۆرە و ڕێکخستنی وۆرکشۆپ
+                                {{ __('M3 · نۆرە و ڕێکخستنی وۆرکشۆپ') }}
                             </div>
                             <nav class="space-y-1">
                                 @foreach ($m3 as [$perm, $route, $pattern, $text, $icon])
@@ -215,7 +215,7 @@
                                     @endcan
                                 @endforeach
                                 <a href="{{ route('booking.create') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80">
-                                    <span class="w-4 text-center">🌐</span><span>نۆرەی ئۆنلاین (کڕیار)</span>
+                                    <span class="w-4 text-center">🌐</span><span>{{ __('نۆرەی ئۆنلاین (کڕیار)') }}</span>
                                 </a>
                             </nav>
                         </div>
@@ -225,13 +225,13 @@
                     @canany(['inspections.view', 'estimates.view'])
                         @php
                             $m45 = [
-                                ['inspections.view', 'inspections.index', 'inspections.*', '🔍 M4 · پشکنینی دیجیتاڵی و AI', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
-                                ['estimates.view', 'estimates.index', 'estimates.*', '💬 M5 · خەمڵاندن و پەسەندکردن', 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
+                                ['inspections.view', 'inspections.index', 'inspections.*', __('🔍 M4 · پشکنینی دیجیتاڵی و AI'), 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                                ['estimates.view', 'estimates.index', 'estimates.*', __('💬 M5 · خەمڵاندن و پەسەندکردن'), 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
                             ];
                         @endphp
                         <div>
                             <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                M4 · M5 · پشکنین و ڕاوێژکاری
+                                {{ __('M4 · M5 · پشکنین و ڕاوێژکاری') }}
                             </div>
                             <nav class="space-y-1">
                                 @foreach ($m45 as [$perm, $route, $pattern, $text, $icon])
@@ -252,7 +252,7 @@
                     {{-- Upcoming Modules Section --}}
                     <div>
                         <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            مۆدیوولەکانی داهاتوو
+                            {{ __('مۆدیوولەکانی داهاتوو') }}
                         </div>
                         <nav class="space-y-1">
                             <div class="flex items-center justify-between rounded-xl px-3 py-2 text-slate-400 dark:text-slate-500 cursor-not-allowed">
@@ -260,7 +260,7 @@
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                                     </svg>
-                                    <span>کۆگا و پارچەکان</span>
+                                    <span>{{ __('کۆگا و پارچەکان') }}</span>
                                 </span>
                             </div>
 
@@ -269,7 +269,7 @@
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
                                     </svg>
-                                    <span>فاکتۆر و POS</span>
+                                    <span>{{ __('فاکتۆر و POS') }}</span>
                                 </span>
                             </div>
                         </nav>
@@ -286,14 +286,16 @@
                         </div>
                         <div class="overflow-hidden">
                             <div class="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{{ auth()->user()->name }}</div>
-                            <div class="truncate text-[10px] text-slate-400 dark:text-slate-500">{{ auth()->user()->role?->display_name ?? 'بێ ڕۆڵ' }}</div>
+                            <div class="truncate text-[10px] text-slate-400 dark:text-slate-500">{{ auth()->user()->role?->display_name ?? __('بێ ڕۆڵ') }}</div>
                         </div>
                     </div>
 
+                    <div class="flex items-center gap-1.5">
+                    <x-language-switcher up />
                     {{-- Dark Mode Switcher --}}
                     <button type="button" @click="toggleTheme()"
                             class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
-                            :title="dark ? 'دۆخی ڕووناک (Light)' : 'دۆخی تاریک (Dark)'">
+                            :title="dark ? @js(__('دۆخی ڕووناک (Light)')) : @js(__('دۆخی تاریک (Dark)'))">
                         <svg x-show="dark" class="h-4 w-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                         </svg>
@@ -301,6 +303,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                         </svg>
                     </button>
+                    </div>
                 </div>
 
                 {{-- Logout Button --}}
@@ -310,7 +313,7 @@
                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
                         </svg>
-                        چوونەدەرەوە
+                        {{ __('چوونەدەرەوە') }}
                     </button>
                 </form>
             </div>
@@ -330,6 +333,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <x-language-switcher />
                     <button type="button" @click="toggleTheme()"
                             class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         <svg x-show="dark" class="h-4 w-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

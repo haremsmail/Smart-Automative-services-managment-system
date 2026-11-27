@@ -23,7 +23,7 @@ class InspectionItem extends Model
 
     public function conditionLabel(): string
     {
-        return self::CONDITIONS[$this->condition]['label'] ?? $this->condition;
+        return __(self::CONDITIONS[$this->condition]['label'] ?? $this->condition);
     }
 
     public function emoji(): string

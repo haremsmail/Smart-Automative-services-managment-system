@@ -34,7 +34,7 @@ class Customer extends Model
 
     public function typeLabel(): string
     {
-        return self::TYPES[$this->customer_type] ?? $this->customer_type;
+        return __(self::TYPES[$this->customer_type] ?? $this->customer_type);
     }
 
     public function isCompany(): bool

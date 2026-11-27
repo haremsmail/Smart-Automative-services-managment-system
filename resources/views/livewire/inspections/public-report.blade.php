@@ -7,13 +7,13 @@
 
 <div class="space-y-5">
     <div class="{{ $card }} text-center">
-        <div class="text-xs text-slate-500">ڕاپۆرتی تەندروستی ئۆتۆمبێل · {{ $i->reference }}</div>
+        <div class="text-xs text-slate-500">{{ __('ڕاپۆرتی تەندروستی ئۆتۆمبێل ·') }} {{ $i->reference }}</div>
         <div class="mt-2 font-mono text-2xl font-black">{{ $i->vehicle?->plate_number }}</div>
         <div class="text-sm text-slate-500">{{ $i->vehicle?->title() }} · {{ $i->completed_at?->format('Y-m-d') }}</div>
         <div class="mt-5 text-6xl font-black {{ $scoreColor }}">{{ $score }}<span class="text-xl text-slate-400">/100</span></div>
-        <div class="text-sm font-semibold">نمرەی تەندروستی</div>
+        <div class="text-sm font-semibold">{{ __('نمرەی تەندروستی') }}</div>
         <div class="mt-4 flex justify-center gap-3 text-sm">
-            <span class="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">🟢 {{ $counts['good'] }} باش</span>
+            <span class="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">🟢 {{ $counts['good'] }} {{ __('باش') }}</span>
             <span class="rounded-full bg-amber-100 px-3 py-1 font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">🟡 {{ $counts['fair'] }}</span>
             <span class="rounded-full bg-rose-100 px-3 py-1 font-bold text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">🔴 {{ $counts['poor'] }}</span>
         </div>
@@ -22,14 +22,14 @@
 
     @if ($estimate && $estimate->awaitingCustomer())
         <a href="{{ route('approval.show', $estimate->public_token) }}" class="block rounded-3xl bg-gradient-to-l from-amber-500 to-orange-500 p-5 text-center text-white shadow-lg">
-            <div class="text-lg font-black">💬 گەراج چاوەڕێی پەسەندکردنی تۆیە</div>
-            <div class="text-sm">{{ number_format((float) $estimate->grand_total) }} د.ع · کلیک بکە بۆ پەسەندکردن یان ڕەتکردنەوە ←</div>
+            <div class="text-lg font-black">{{ __('💬 گەراج چاوەڕێی پەسەندکردنی تۆیە') }}</div>
+            <div class="text-sm">{{ number_format((float) $estimate->grand_total) }} {{ __('د.ع · کلیک بکە بۆ پەسەندکردن یان ڕەتکردنەوە ←') }}</div>
         </a>
     @endif
 
     @if ($attention->isNotEmpty())
         <div class="{{ $card }} space-y-3">
-            <h2 class="font-bold">⚠️ ئەو شتانەی پێویستیان بە سەرنجە</h2>
+            <h2 class="font-bold">{{ __('⚠️ ئەو شتانەی پێویستیان بە سەرنجە') }}</h2>
             @foreach ($attention as $item)
                 <div class="space-y-2 rounded-2xl p-3 {{ $row[$item->condition] ?? '' }}">
                     <div class="flex justify-between gap-2">
@@ -59,7 +59,7 @@
     @endif
 
     <details class="{{ $card }}">
-        <summary class="cursor-pointer font-bold">📋 هەموو خاڵەکان ({{ $i->items->count() }})</summary>
+        <summary class="cursor-pointer font-bold">{{ __('📋 هەموو خاڵەکان (') }}{{ $i->items->count() }})</summary>
         <div class="mt-3 space-y-4">
             @foreach ($groups as $category => $items)
                 <div>
@@ -72,5 +72,5 @@
         </div>
     </details>
 
-    <p class="text-center text-xs text-slate-400">پشکنەر: {{ $i->inspector?->name }} · {{ $i->branch?->name }} · AutoMaster</p>
+    <p class="text-center text-xs text-slate-400">{{ __('پشکنەر:') }} {{ $i->inspector?->name }} · {{ $i->branch?->name }} · AutoMaster</p>
 </div>

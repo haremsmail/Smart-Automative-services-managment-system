@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
@@ -25,16 +26,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 
   Future<void> _book() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BookAppointmentScreen()));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookAppointmentScreen()));
     _refresh();
   }
 
   Future<void> _cancel(Appointment a) async {
-    final ok = await confirmDialog(context, 'هەڵوەشاندنەوەی نۆرە', 'نۆرەی ${a.reference} هەڵبوەشێنرێتەوە؟', confirm: 'هەڵوەشاندنەوە', danger: true);
+    final ok = await confirmDialog(context, tr('هەڵوەشاندنەوەی نۆرە'), tr('نۆرەی {ref} هەڵبوەشێنرێتەوە؟', {'ref': a.reference}), confirm: tr('هەڵوەشاندنەوە'), danger: true);
     if (!ok || !mounted) return;
     try {
       await context.read<ApiService>().cancelAppointment(a.id);
-      if (mounted) showMessage(context, 'نۆرە هەڵوەشێنرایەوە.');
+      if (mounted) showMessage(context, tr('نۆرە هەڵوەشێنرایەوە.'));
       _refresh();
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e);
@@ -43,16 +44,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('نۆرەکانم')),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _book, icon: const Icon(Icons.add), label: const Text('نۆرەی نوێ')),
+        appBar: AppBar(title: Text(tr('نۆرەکانم'))),
+        floatingActionButton: FloatingActionButton.extended(onPressed: _book, icon: Icon(Icons.add), label: Text(tr('نۆرەی نوێ'))),
         body: FutureBuilder(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const LoadingView();
+            if (snap.connectionState != ConnectionState.done) return LoadingView();
             if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
             final all = snap.data!;
             if (all.isEmpty) {
-              return EmptyState(emoji: '📅', title: 'هیچ نۆرەیەکت نییە', subtitle: 'نۆرە بگرە و کاتی چاوەڕوانی لە گەراج کەم بکەرەوە', action: FilledButton(onPressed: _book, child: const Text('گرتنی نۆرە')));
+              return EmptyState(emoji: '📅', title: tr('هیچ نۆرەیەکت نییە'), subtitle: tr('نۆرە بگرە و کاتی چاوەڕوانی لە گەراج کەم بکەرەوە'), action: FilledButton(onPressed: _book, child: Text(tr('گرتنی نۆرە'))));
             }
             final upcoming = all.where((a) => a.isActive).toList();
             final past = all.where((a) => !a.isActive).toList();
@@ -61,11 +62,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               onRefresh: _refresh,
               child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
                 if (upcoming.isNotEmpty) ...[
-                  const SectionTitle('داهاتوو'),
+                  SectionTitle(tr('داهاتوو')),
                   for (final a in upcoming) ...[_AppointmentCard(a, onCancel: a.canCancel ? () => _cancel(a) : null), const SizedBox(height: 12)],
                 ],
                 if (past.isNotEmpty) ...[
-                  const SectionTitle('پێشوو'),
+                  SectionTitle(tr('پێشوو')),
                   for (final a in past) ...[Opacity(opacity: .75, child: _AppointmentCard(a)), const SizedBox(height: 12)],
                 ],
               ]),
@@ -107,13 +108,13 @@ class _AppointmentCard extends StatelessWidget {
           ]),
           if (a.totalPrice != null) ...[
             const SizedBox(height: 8),
-            Text('کۆی خەمڵێنراو: ${money(a.totalPrice!)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(tr('کۆی خەمڵێنراو: {total}', {'total': money(a.totalPrice!)}), style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
           if (a.status == 'pending')
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text('⏳ چاوەڕێی پشتڕاستکردنەوەی گەراجە', style: TextStyle(fontSize: 12, color: AppTheme.warning))),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('⏳ چاوەڕێی پشتڕاستکردنەوەی گەراجە'), style: TextStyle(fontSize: 12, color: AppTheme.warning))),
           if (onCancel != null) ...[
             const SizedBox(height: 8),
-            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton.icon(onPressed: onCancel, icon: const Icon(Icons.close, size: 18), label: const Text('هەڵوەشاندنەوە'), style: TextButton.styleFrom(foregroundColor: AppTheme.danger))),
+            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton.icon(onPressed: onCancel, icon: const Icon(Icons.close, size: 18), label: Text(tr('هەڵوەشاندنەوە')), style: TextButton.styleFrom(foregroundColor: AppTheme.danger))),
           ],
         ]),
       ),

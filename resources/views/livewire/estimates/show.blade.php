@@ -35,13 +35,13 @@
         <table class="w-full min-w-[720px] text-sm">
             <thead class="text-xs text-slate-500">
                 <tr>
-                    <th class="p-2 text-right">وەسف</th>
-                    <th class="p-2 text-right">جۆر</th>
-                    <th class="w-20 p-2 text-right">ژمارە</th>
-                    <th class="w-28 p-2 text-right">نرخی یەکە (د.ع)</th>
-                    <th class="w-20 p-2 text-right">⏱️ کاتژمێر</th>
-                    <th class="w-32 p-2 text-right">گرنگی</th>
-                    <th class="w-28 p-2 text-right">کۆ</th>
+                    <th class="p-2 text-start">وەسف</th>
+                    <th class="p-2 text-start">جۆر</th>
+                    <th class="w-20 p-2 text-start">ژمارە</th>
+                    <th class="w-28 p-2 text-start">نرخی یەکە (د.ع)</th>
+                    <th class="w-20 p-2 text-start">⏱️ کاتژمێر</th>
+                    <th class="w-32 p-2 text-start">گرنگی</th>
+                    <th class="w-28 p-2 text-start">کۆ</th>
                     <th class="p-2"></th>
                 </tr>
             </thead>

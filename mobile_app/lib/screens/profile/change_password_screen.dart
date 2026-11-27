@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../data/api_service.dart';
@@ -39,7 +40,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     try {
       await context.read<ApiService>().changePassword(_current.text, _next.text);
       if (!mounted) return;
-      showMessage(context, 'پاسوۆرد گۆڕدرا 🔒');
+      showMessage(context, tr('پاسوۆرد گۆڕدرا 🔒'));
       Navigator.pop(context);
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -52,19 +53,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('گۆڕینی پاسوۆرد')),
+        appBar: AppBar(title: Text(tr('گۆڕینی پاسوۆرد'))),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
-            PasswordField(controller: _current, label: 'پاسوۆردی ئێستا', errorText: _errors['current_password'], validator: (v) => (v ?? '').isEmpty ? 'پاسوۆردی ئێستا بنووسە.' : null),
+            PasswordField(controller: _current, label: tr('پاسوۆردی ئێستا'), errorText: _errors['current_password'], validator: (v) => (v ?? '').isEmpty ? tr('پاسوۆردی ئێستا بنووسە.') : null),
             const SizedBox(height: 14),
-            PasswordField(controller: _next, label: 'پاسوۆردی نوێ', errorText: _errors['password'], validator: (v) => (v ?? '').length < 8 ? 'لانیکەم ٨ پیت.' : null),
+            PasswordField(controller: _next, label: tr('پاسوۆردی نوێ'), errorText: _errors['password'], validator: (v) => (v ?? '').length < 8 ? tr('لانیکەم ٨ پیت.') : null),
             const SizedBox(height: 14),
-            PasswordField(controller: _confirm, label: 'دووبارەکردنەوەی پاسوۆردی نوێ', action: TextInputAction.done, validator: (v) => v != _next.text ? 'پاسوۆردەکان وەک یەک نین.' : null),
+            PasswordField(controller: _confirm, label: tr('دووبارەکردنەوەی پاسوۆردی نوێ'), action: TextInputAction.done, validator: (v) => v != _next.text ? tr('پاسوۆردەکان وەک یەک نین.') : null),
             const SizedBox(height: 10),
-            Text('🔐 پاش گۆڕین، هەموو مۆبایلەکانی تر خۆکارانە دەردەکرێن.', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+            Text(tr('🔐 پاش گۆڕین، هەموو مۆبایلەکانی تر خۆکارانە دەردەکرێن.'), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _busy ? null : _save, child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('گۆڕین')),
+            FilledButton(onPressed: _busy ? null : _save, child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : Text(tr('گۆڕین'))),
           ]),
         ),
       );

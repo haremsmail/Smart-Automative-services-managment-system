@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../data/api_service.dart';
 import '../../models/models.dart';
@@ -31,11 +32,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ئۆتۆمبێلەکانم')),
+        appBar: AppBar(title: Text(tr('ئۆتۆمبێلەکانم'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _open(const VehicleFormScreen()),
           icon: const Icon(Icons.add),
-          label: const Text('ئۆتۆمبێلی نوێ'),
+          label: Text(tr('ئۆتۆمبێلی نوێ')),
         ),
         body: FutureBuilder(
           future: _future,
@@ -44,7 +45,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
             final list = snap.data!;
             if (list.isEmpty) {
-              return const EmptyState(emoji: '🚗', title: 'هێشتا ئۆتۆمبێلت نییە', subtitle: 'ئۆتۆمبێلەکەت زیاد بکە بۆ گرتنی نۆرە و بینینی مێژووی چاککردنەوە');
+              return EmptyState(emoji: '🚗', title: tr('هێشتا ئۆتۆمبێلت نییە'), subtitle: tr('ئۆتۆمبێلەکەت زیاد بکە بۆ گرتنی نۆرە و بینینی مێژووی چاککردنەوە'));
             }
 
             return RefreshIndicator(
@@ -80,7 +81,7 @@ class _VehicleCard extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               Wrap(spacing: 16, runSpacing: 6, children: [
-                _Info(Icons.speed, '${NumberFormat('#,###').format(vehicle.currentMileage)} کم'),
+                _Info(Icons.speed, tr('{km} کم', {'km': NumberFormat('#,###').format(vehicle.currentMileage)})),
                 if (vehicle.color != null) _Info(Icons.palette_outlined, vehicle.color!),
                 if (vehicle.engineLabel != null) _Info(Icons.local_gas_station_outlined, vehicle.engineLabel!),
               ]),

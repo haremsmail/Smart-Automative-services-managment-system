@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
@@ -90,9 +91,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           icon: const Text('🎉', style: TextStyle(fontSize: 44)),
-          title: Text('نۆرەکەت نێردرا\n${a.reference}', textAlign: TextAlign.center),
-          content: const Text('گەراج بەم زووانە پشتڕاستی دەکاتەوە. دۆخەکەی لە بەشی «نۆرەکان» دەبینیت.', textAlign: TextAlign.center),
-          actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('باشە'))],
+          title: Text(tr('نۆرەکەت نێردرا\n{ref}', {'ref': a.reference}), textAlign: TextAlign.center),
+          content: Text(tr('گەراج بەم زووانە پشتڕاستی دەکاتەوە. دۆخەکەی لە بەشی «نۆرەکان» دەبینیت.'), textAlign: TextAlign.center),
+          actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('باشە')))],
         ),
       );
       if (mounted) Navigator.pop(context, true);
@@ -111,7 +112,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('نۆرەی نوێ')),
+        appBar: AppBar(title: Text(tr('نۆرەی نوێ'))),
         body: FutureBuilder(
           future: _future,
           builder: (context, snap) {
@@ -141,7 +142,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                   child: Row(children: [
                     if (_step > 0) ...[
-                      Expanded(child: OutlinedButton(onPressed: _booking ? null : () => setState(() => _step--), child: const Text('گەڕانەوە'))),
+                      Expanded(child: OutlinedButton(onPressed: _booking ? null : () => setState(() => _step--), child: Text(tr('گەڕانەوە')))),
                       const SizedBox(width: 12),
                     ],
                     Expanded(
@@ -150,7 +151,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                         onPressed: _canContinue ? _next : null,
                         child: _booking
                             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                            : Text(_step == 3 ? '✓ ناردنی نۆرە' : 'دواتر'),
+                            : Text(_step == 3 ? tr('✓ ناردنی نۆرە') : tr('دواتر')),
                       ),
                     ),
                   ]),
@@ -173,7 +174,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       if (branches.length > 1) ...[
         DropdownButtonFormField<int>(
           initialValue: _branchId,
-          decoration: const InputDecoration(labelText: 'لق', prefixIcon: Icon(Icons.store_outlined)),
+          decoration: InputDecoration(labelText: tr('لق'), prefixIcon: Icon(Icons.store_outlined)),
           items: branches.map((b) => DropdownMenuItem(value: b.id, child: Text(b.name))).toList(),
           onChanged: (v) => setState(() => _branchId = v),
         ),
@@ -189,7 +190,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                 value: _serviceIds.contains(s.id),
                 onChanged: (v) => setState(() => v! ? _serviceIds.add(s.id) : _serviceIds.remove(s.id)),
                 title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('~${s.hours} کاتژمێر · ${money(s.price)}'),
+                subtitle: Text(tr('~{hours} کاتژمێر · {price}', {'hours': s.hours, 'price': money(s.price)})),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
             ),
@@ -199,16 +200,16 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(16)),
-          child: Text('کۆی خەمڵێنراو: ${money(total)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
+          child: Text(tr('کۆی خەمڵێنراو: {total}', {'total': money(total)}), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
     ]);
   }
 
   // ------------------------------------------------------------ ٢. ئۆتۆمبێل
   Widget _vehicleStep(List<Vehicle> vehicles) => vehicles.isEmpty
-      ? const EmptyState(emoji: '🚗', title: 'سەرەتا ئۆتۆمبێلێک زیاد بکە', subtitle: 'لە بەشی «ئۆتۆمبێلەکانم»')
+      ? EmptyState(emoji: '🚗', title: tr('سەرەتا ئۆتۆمبێلێک زیاد بکە'), subtitle: tr('لە بەشی «ئۆتۆمبێلەکانم»'))
       : ListView(padding: const EdgeInsets.all(20), children: [
-          const SectionTitle('کام ئۆتۆمبێل؟'),
+          SectionTitle(tr('کام ئۆتۆمبێل؟')),
           for (final v in vehicles)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -230,7 +231,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
   // ------------------------------------------------------------ ٣. ڕۆژ و کات
   Widget _timeStep() => ListView(padding: const EdgeInsets.all(20), children: [
-        const SectionTitle('کام ڕۆژ؟'),
+        SectionTitle(tr('کام ڕۆژ؟')),
         SizedBox(
           height: 78,
           child: ListView.separated(
@@ -264,17 +265,17 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        const SectionTitle('کام کات؟'),
+        SectionTitle(tr('کام کات؟')),
         FutureBuilder(
           future: _slots,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(24), child: LoadingView());
             if (snap.hasError) return ErrorView(error: snap.error!, onRetry: () => setState(_loadSlots));
             final (slots, minutes, _) = snap.data!;
-            if (slots.isEmpty) return const EmptyState(emoji: '😔', title: 'ئەم ڕۆژە پڕە', subtitle: 'تکایە ڕۆژێکی تر هەڵبژێرە');
+            if (slots.isEmpty) return EmptyState(emoji: '😔', title: tr('ئەم ڕۆژە پڕە'), subtitle: tr('تکایە ڕۆژێکی تر هەڵبژێرە'));
 
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('ماوەی کار: $minutes خولەک', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+              Text(tr('ماوەی کار: {minutes} خولەک', {'minutes': minutes}), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final s in slots)
@@ -303,16 +304,16 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
             const Text('📅', style: TextStyle(fontSize: 40)),
             Text('${kuDate(_date)} · ${_slot!.time}', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             const Divider(height: 28),
-            _Row('ئۆتۆمبێل', '${vehicle.title} · ${vehicle.plateNumber}'),
-            _Row('لق', branch.name),
+            _Row(tr('ئۆتۆمبێل'), '${vehicle.title} · ${vehicle.plateNumber}'),
+            _Row(tr('لق'), branch.name),
             for (final s in chosen) _Row(s.name, money(s.price)),
             const Divider(height: 24),
-            _Row('کۆ', money(chosen.fold<double>(0, (a, s) => a + s.price)), bold: true),
+            _Row(tr('کۆ'), money(chosen.fold<double>(0, (a, s) => a + s.price)), bold: true),
           ]),
         ),
       ),
       const SizedBox(height: 16),
-      TextField(controller: _notes, maxLines: 3, maxLength: 1000, decoration: const InputDecoration(labelText: 'تێبینی بۆ گەراج (ئارەزوومەندانە)', hintText: 'بۆ نموونە: دەنگێک لە بریک دێت')),
+      TextField(controller: _notes, maxLines: 3, maxLength: 1000, decoration: InputDecoration(labelText: tr('تێبینی بۆ گەراج (ئارەزوومەندانە)'), hintText: tr('بۆ نموونە: دەنگێک لە بریک دێت'))),
     ]);
   }
 }
@@ -325,7 +326,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
           Expanded(child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.outline))),
           Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w900 : FontWeight.w600)),
@@ -337,7 +338,7 @@ class _StepBar extends StatelessWidget {
   final int step;
   const _StepBar({required this.step});
 
-  static const _labels = ['خزمەتگوزاری', 'ئۆتۆمبێل', 'کات', 'پشتڕاستکردنەوە'];
+  static List<String> get _labels => [tr('خزمەتگوزاری'), tr('ئۆتۆمبێل'), tr('کات'), tr('پشتڕاستکردنەوە')];
 
   @override
   Widget build(BuildContext context) => Padding(

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../data/api_service.dart';
 import '../../models/models.dart';
@@ -20,12 +21,12 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   late Vehicle _vehicle = widget.vehicle;
   late Future<List<HistoryItem>> _history = context.read<ApiService>().history(_vehicle.id);
 
-  static const _types = {
-    'work_order': ('🔧', 'کارنامە', Color(0xFF2563EB)),
-    'inspection': ('🔍', 'پشکنین', Color(0xFFD97706)),
-    'warranty': ('🛡️', 'گەرەنتی', Color(0xFF059669)),
-    'appointment': ('📅', 'نۆرە', Color(0xFF7C3AED)),
-    'repair_request': ('🚨', 'فریاکەوتن', Color(0xFFE11D48)),
+  static Map<String, (String, String, Color)> get _types => {
+    'work_order': ('🔧', tr('کارنامە'), Color(0xFF2563EB)),
+    'inspection': ('🔍', tr('پشکنین'), Color(0xFFD97706)),
+    'warranty': ('🛡️', tr('گەرەنتی'), Color(0xFF059669)),
+    'appointment': ('📅', tr('نۆرە'), Color(0xFF7C3AED)),
+    'repair_request': ('🚨', tr('فریاکەوتن'), Color(0xFFE11D48)),
   };
 
   Future<void> _edit() async {
@@ -39,7 +40,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     final outline = Theme.of(context).colorScheme.outline;
 
     return Scaffold(
-      appBar: AppBar(title: Text(v.title), actions: [IconButton(onPressed: _edit, icon: const Icon(Icons.edit_outlined), tooltip: 'دەستکاری')]),
+      appBar: AppBar(title: Text(v.title), actions: [IconButton(onPressed: _edit, icon: const Icon(Icons.edit_outlined), tooltip: tr('دەستکاری'))]),
       body: RefreshIndicator(
         onRefresh: () async {
           setState(() => _history = context.read<ApiService>().history(v.id));
@@ -58,11 +59,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   childAspectRatio: 1.6,
                   children: [
-                    _Spec('کیلۆمەتر', NumberFormat('#,###').format(v.currentMileage)),
-                    _Spec('ساڵ', '${v.year ?? '—'}'),
-                    _Spec('ڕەنگ', v.color ?? '—'),
-                    _Spec('سووتەمەنی', v.engineLabel ?? '—'),
-                    _Spec('گێڕ', v.transmissionLabel ?? '—'),
+                    _Spec(tr('کیلۆمەتر'), NumberFormat('#,###').format(v.currentMileage)),
+                    _Spec(tr('ساڵ'), '${v.year ?? '—'}'),
+                    _Spec(tr('ڕەنگ'), v.color ?? '—'),
+                    _Spec(tr('سووتەمەنی'), v.engineLabel ?? '—'),
+                    _Spec(tr('گێڕ'), v.transmissionLabel ?? '—'),
                     _Spec('VIN', v.vin == null ? '—' : '…${v.vin!.substring(v.vin!.length - 6)}'),
                   ],
                 ),
@@ -70,14 +71,14 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionTitle('🔧 مێژووی چاککردنەوە'),
+          SectionTitle(tr('🔧 مێژووی چاککردنەوە')),
           FutureBuilder(
             future: _history,
             builder: (context, snap) {
               if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(24), child: LoadingView());
               if (snap.hasError) return ErrorView(error: snap.error!, onRetry: () => setState(() => _history = context.read<ApiService>().history(v.id)));
               final items = snap.data!;
-              if (items.isEmpty) return const EmptyState(emoji: '✨', title: 'هێشتا هیچ مێژوویەک نییە', subtitle: 'هەموو چاککردنەوە و نۆرەکان لێرە تۆمار دەکرێن');
+              if (items.isEmpty) return EmptyState(emoji: '✨', title: tr('هێشتا هیچ مێژوویەک نییە'), subtitle: tr('هەموو چاککردنەوە و نۆرەکان لێرە تۆمار دەکرێن'));
 
               return Column(children: [
                 for (var i = 0; i < items.length; i++)
@@ -105,7 +106,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                             Text(items[i].title, style: const TextStyle(fontWeight: FontWeight.w800)),
                             const SizedBox(height: 2),
                             Text(
-                              [kuDate(items[i].date), if (items[i].status != null) items[i].status!, if (items[i].mileage != null) '${NumberFormat('#,###').format(items[i].mileage)} کم'].join(' · '),
+                              [kuDate(items[i].date), if (items[i].status != null) items[i].status!, if (items[i].mileage != null) tr('{km} کم', {'km': NumberFormat('#,###').format(items[i].mileage)})].join(' · '),
                               style: TextStyle(fontSize: 12, color: outline),
                             ),
                             if (items[i].details != null && items[i].details!.isNotEmpty) ...[

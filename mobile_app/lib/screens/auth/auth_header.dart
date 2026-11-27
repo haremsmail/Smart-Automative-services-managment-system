@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/i18n.dart';
+import '../../widgets/language_picker.dart';
 
 import '../../core/theme.dart';
 
@@ -11,22 +13,24 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 32, 24, 40),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 12, 24, 40),
+        decoration: BoxDecoration(
           gradient: LinearGradient(colors: [Color(0xFF1D4ED8), Color(0xFF4F46E5)], begin: Alignment.topRight, end: Alignment.bottomLeft),
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // 🌍 دوگمەی زمان لە گۆشەی سەرەوە
+          const Align(alignment: AlignmentDirectional.topEnd, child: LanguageButton(color: Colors.white)),
           Container(
             width: 56,
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(16)),
-            child: const Text('AM', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+            child: Text('AM', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
           ),
-          const SizedBox(height: 20),
-          Text(title, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
+          SizedBox(height: 20),
+          Text(title, style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+          SizedBox(height: 6),
           Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 14)),
         ]),
       );
@@ -58,11 +62,11 @@ class _PasswordFieldState extends State<PasswordField> {
         textDirection: TextDirection.ltr,
         validator: widget.validator,
         decoration: InputDecoration(
-          labelText: widget.label,
+          labelText: tr(widget.label),
           errorText: widget.errorText,
           prefixIcon: const Icon(Icons.lock_outline),
           suffixIcon: IconButton(
-            tooltip: _hidden ? 'پیشاندان' : 'شاردنەوە',
+            tooltip: _hidden ? tr('پیشاندان') : tr('شاردنەوە'),
             icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _hidden = !_hidden),
           ),
@@ -73,8 +77,8 @@ class _PasswordFieldState extends State<PasswordField> {
 /// پشکنینی ژمارەی تەلەفۆن لە مۆبایلدا (هەمان یاسای سێرڤەر)
 String? validatePhone(String? v) {
   final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-  if (digits.isEmpty) return 'ژمارەی تەلەفۆن بنووسە.';
-  if (digits.length < 7) return 'ژمارەی تەلەفۆن کورتە.';
+  if (digits.isEmpty) return tr('ژمارەی تەلەفۆن بنووسە.');
+  if (digits.length < 7) return tr('ژمارەی تەلەفۆن کورتە.');
   return null;
 }
 

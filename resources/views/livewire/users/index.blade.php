@@ -45,7 +45,7 @@
     {{-- Table --}}
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
+            <table class="w-full text-start text-xs">
                 <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                     <tr>
                         <th class="px-4 py-3.5 font-semibold">کارمەند</th>
@@ -53,7 +53,7 @@
                         <th class="px-4 py-3.5 font-semibold">لق</th>
                         <th class="px-4 py-3.5 font-semibold">ڕۆڵ</th>
                         <th class="px-4 py-3.5 font-semibold">دۆخ</th>
-                        <th class="px-4 py-3.5 font-semibold text-left">کردارەکان</th>
+                        <th class="px-4 py-3.5 font-semibold text-end">کردارەکان</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -95,7 +95,7 @@
                                     {{ $user->isActive() ? 'چالاک' : 'ناچالاک' }}
                                 </span>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-left">
+                            <td class="whitespace-nowrap px-4 py-3 text-end">
                                 <div class="flex items-center justify-end gap-2">
                                     @can('users.update')
                                         <a href="{{ route('users.edit', $user) }}" class="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 transition">

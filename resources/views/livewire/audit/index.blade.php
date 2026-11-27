@@ -96,7 +96,7 @@
     {{-- Table Card --}}
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
+            <table class="w-full text-start text-xs">
                 <thead class="bg-slate-50/90 text-slate-600 border-b border-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:border-slate-700">
                     <tr>
                         <th class="px-4 py-3 font-semibold">کات و بەروار</th>

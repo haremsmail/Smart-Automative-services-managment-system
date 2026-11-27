@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../state/session.dart';
@@ -71,7 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         body: SingleChildScrollView(
           child: Column(children: [
             Stack(children: [
-              const AuthHeader(title: 'هەژماری نوێ ✨', subtitle: 'تەنها ٣٠ چرکە. ئۆتۆمبێلەکانت و مێژووی چاککردنەوەیان لە یەک شوێن'),
+              AuthHeader(title: tr('هەژماری نوێ ✨'), subtitle: tr('تەنها ٣٠ چرکە. ئۆتۆمبێلەکانت و مێژووی چاککردنەوەیان لە یەک شوێن')),
               PositionedDirectional(
                 top: MediaQuery.paddingOf(context).top + 4,
                 end: 8,
@@ -86,8 +87,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _name,
                     textInputAction: TextInputAction.next,
-                    validator: (v) => (v ?? '').trim().length < 2 ? 'ناوی تەواو بنووسە.' : null,
-                    decoration: InputDecoration(labelText: 'ناوی تەواو', prefixIcon: const Icon(Icons.person_outline), errorText: _errors['full_name']),
+                    validator: (v) => (v ?? '').trim().length < 2 ? tr('ناوی تەواو بنووسە.') : null,
+                    decoration: InputDecoration(labelText: tr('ناوی تەواو'), prefixIcon: const Icon(Icons.person_outline), errorText: _errors['full_name']),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -96,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textDirection: TextDirection.ltr,
                     textInputAction: TextInputAction.next,
                     validator: validatePhone,
-                    decoration: InputDecoration(labelText: 'ژمارەی تەلەفۆن', hintText: '0750 123 4567', prefixIcon: const Icon(Icons.phone_outlined), errorText: _errors['phone']),
+                    decoration: InputDecoration(labelText: tr('ژمارەی تەلەفۆن'), hintText: '0750 123 4567', prefixIcon: const Icon(Icons.phone_outlined), errorText: _errors['phone']),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -104,20 +105,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
                     textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: 'ئیمەیڵ (ئارەزوومەندانە)', prefixIcon: const Icon(Icons.alternate_email), errorText: _errors['email']),
+                    decoration: InputDecoration(labelText: tr('ئیمەیڵ (ئارەزوومەندانە)'), prefixIcon: const Icon(Icons.alternate_email), errorText: _errors['email']),
                   ),
                   const SizedBox(height: 16),
                   PasswordField(
                     controller: _password,
                     errorText: _errors['password'],
-                    validator: (v) => (v ?? '').length < 8 ? 'پاسوۆرد دەبێت لانیکەم ٨ پیت بێت.' : null,
+                    validator: (v) => (v ?? '').length < 8 ? tr('پاسوۆرد دەبێت لانیکەم ٨ پیت بێت.') : null,
                   ),
                   const SizedBox(height: 16),
                   PasswordField(
                     controller: _confirm,
-                    label: 'دووبارەکردنەوەی پاسوۆرد',
+                    label: tr('دووبارەکردنەوەی پاسوۆرد'),
                     action: _needsPlate ? TextInputAction.next : TextInputAction.done,
-                    validator: (v) => v != _password.text ? 'پاسوۆردەکان وەک یەک نین.' : null,
+                    validator: (v) => v != _password.text ? tr('پاسوۆردەکان وەک یەک نین.') : null,
                   ),
 
                   // 🔐 پشتڕاستکردنەوەی خاوەندارێتی، تەنها ئەگەر سێرڤەر داوای بکات
@@ -130,13 +131,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(color: Colors.amber.withValues(alpha: .15), borderRadius: BorderRadius.circular(14)),
-                                child: const Text('🔐 ئەم ژمارەیە پێشتر لە گەراج تۆمارکراوە. بۆ پاراستنی زانیارییەکانت، ژمارەی تابلۆی یەکێک لە ئۆتۆمبێلەکانت بنووسە.'),
+                                child: Text(tr('🔐 ئەم ژمارەیە پێشتر لە گەراج تۆمارکراوە. بۆ پاراستنی زانیارییەکانت، ژمارەی تابلۆی یەکێک لە ئۆتۆمبێلەکانت بنووسە.')),
                               ),
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _plate,
-                                validator: (v) => _needsPlate && (v ?? '').trim().isEmpty ? 'ژمارەی تابلۆ بنووسە.' : null,
-                                decoration: InputDecoration(labelText: 'ژمارەی تابلۆ', hintText: '22 أ 45871', prefixIcon: const Icon(Icons.directions_car_outlined), errorText: _errors['plate_number'] == null ? null : 'تابلۆکە نەگونجا.'),
+                                validator: (v) => _needsPlate && (v ?? '').trim().isEmpty ? tr('ژمارەی تابلۆ بنووسە.') : null,
+                                decoration: InputDecoration(labelText: tr('ژمارەی تابلۆ'), hintText: '22 أ 45871', prefixIcon: const Icon(Icons.directions_car_outlined), errorText: _errors['plate_number'] == null ? null : tr('تابلۆکە نەگونجا.')),
                               ),
                             ]),
                           )
@@ -148,7 +149,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: _busy ? null : _submit,
                     child: _busy
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                        : const Text('دروستکردنی هەژمار'),
+                        : Text(tr('دروستکردنی هەژمار')),
                   ),
                 ]),
               ),

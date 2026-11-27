@@ -34,6 +34,6 @@ class ServiceCatalog extends Model
 
     public function bayTypeLabel(): string
     {
-        return config("scheduling.bay_types.{$this->required_bay_type}") ?? $this->required_bay_type;
+        return __(config("scheduling.bay_types.{$this->required_bay_type}") ?? $this->required_bay_type);
     }
 }

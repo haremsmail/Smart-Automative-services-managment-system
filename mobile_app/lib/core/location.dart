@@ -1,5 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 
+import 'i18n.dart';
+
 /// 📍 وەرگرتنی شوێنی GPS ی مۆبایل، لەگەڵ پرسینی مۆڵەت.
 ///
 /// 🔐 تایبەتمەندی: شوێن تەنها کاتێک وەردەگیرێت کە بەکارهێنەر خۆی دوگمەکە دابگرێت،
@@ -7,7 +9,7 @@ import 'package:geolocator/geolocator.dart';
 class LocationService {
   static Future<Position> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw LocationException('GPS کوژاوەتەوە. تکایە لە ڕێکخستنەکانی مۆبایل Location داگیرسێنە.');
+      throw LocationException(tr('GPS کوژاوەتەوە. تکایە لە ڕێکخستنەکانی مۆبایل Location داگیرسێنە.'));
     }
 
     var permission = await Geolocator.checkPermission();
@@ -16,10 +18,10 @@ class LocationService {
     }
 
     if (permission == LocationPermission.denied) {
-      throw LocationException('مۆڵەتی شوێن نەدرا. بۆ ئەوەی وەستا بزانێت لە کوێیت، پێویستە.');
+      throw LocationException(tr('مۆڵەتی شوێن نەدرا. بۆ ئەوەی وەستا بزانێت لە کوێیت، پێویستە.'));
     }
     if (permission == LocationPermission.deniedForever) {
-      throw LocationException('مۆڵەتی شوێن بە هەمیشەیی ڕەتکراوەتەوە. لە ڕێکخستنەکانی ئەپ چالاکی بکە.', openSettings: true);
+      throw LocationException(tr('مۆڵەتی شوێن بە هەمیشەیی ڕەتکراوەتەوە. لە ڕێکخستنەکانی ئەپ چالاکی بکە.'), openSettings: true);
     }
 
     return Geolocator.getCurrentPosition(

@@ -1,6 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/location.dart';
@@ -67,7 +68,7 @@ class _NewRepairRequestScreenState extends State<NewRepairRequestScreen> {
       showMessage(context, e.message, error: true);
       if (e.openSettings) LocationService.openSettings();
     } catch (_) {
-      if (mounted) showMessage(context, 'نەتوانرا شوێنەکەت وەربگیرێت. دووبارە هەوڵ بدەرەوە.', error: true);
+      if (mounted) showMessage(context, tr('نەتوانرا شوێنەکەت وەربگیرێت. دووبارە هەوڵ بدەرەوە.'), error: true);
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -76,7 +77,7 @@ class _NewRepairRequestScreenState extends State<NewRepairRequestScreen> {
   bool get _ready => _vehicleId != null && _issue != null && _position != null && !_sending;
 
   Future<void> _send() async {
-    final ok = await confirmDialog(context, '🚨 ناردنی داواکاری', 'داواکارییەکەت دەنێردرێت بۆ نزیکترین لقی گەراج. دڵنیایت؟', confirm: 'ناردن', danger: true);
+    final ok = await confirmDialog(context, tr('🚨 ناردنی داواکاری'), tr('داواکارییەکەت دەنێردرێت بۆ نزیکترین لقی گەراج. دڵنیایت؟'), confirm: tr('ناردن'), danger: true);
     if (!ok || !mounted) return;
 
     setState(() => _sending = true);
@@ -100,7 +101,7 @@ class _NewRepairRequestScreenState extends State<NewRepairRequestScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('🚨 داواکاری چاککردنەوە')),
+        appBar: AppBar(title: Text(tr('🚨 داواکاری چاککردنەوە'))),
         body: FutureBuilder(
           future: _future,
           builder: (context, snap) {
@@ -112,39 +113,39 @@ class _NewRepairRequestScreenState extends State<NewRepairRequestScreen> {
             if (vehicles.isEmpty) {
               return EmptyState(
                 emoji: '🚗',
-                title: 'سەرەتا ئۆتۆمبێلەکەت زیاد بکە',
-                subtitle: 'بۆ ناردنی داواکاری، پێویستە ئۆتۆمبێلێکت تۆمار کردبێت.',
+                title: tr('سەرەتا ئۆتۆمبێلەکەت زیاد بکە'),
+                subtitle: tr('بۆ ناردنی داواکاری، پێویستە ئۆتۆمبێلێکت تۆمار کردبێت.'),
                 action: FilledButton.icon(
                   onPressed: () async {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VehicleFormScreen()));
                     setState(() => _future = _load());
                   },
                   icon: const Icon(Icons.add),
-                  label: const Text('زیادکردنی ئۆتۆمبێل'),
+                  label: Text(tr('زیادکردنی ئۆتۆمبێل')),
                 ),
               );
             }
 
             return ListView(padding: const EdgeInsets.all(20), children: [
               // ١. ئۆتۆمبێل
-              const SectionTitle('١. کام ئۆتۆمبێل؟'),
+              SectionTitle(tr('١. کام ئۆتۆمبێل؟')),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final v in vehicles)
                   ChoiceChip(
                     selected: _vehicleId == v.id,
                     onSelected: (_) => setState(() => _vehicleId = v.id),
-                    avatar: const Icon(Icons.directions_car, size: 18),
+                    avatar: Icon(Icons.directions_car, size: 18),
                     label: Text('${v.plateNumber} · ${v.make}'),
                   ),
               ]),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
               // ٢. کێشە
-              const SectionTitle('٢. کێشەکە چییە؟'),
+              SectionTitle(tr('٢. کێشەکە چییە؟')),
               GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+                physics: NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
                 childAspectRatio: 1.05,
@@ -158,38 +159,38 @@ class _NewRepairRequestScreenState extends State<NewRepairRequestScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-              TextField(controller: _description, maxLines: 2, maxLength: 1000, decoration: const InputDecoration(labelText: 'وەسف (ئارەزوومەندانە)', hintText: 'بۆ نموونە: بزوێنەر دەست پێناکات، دەنگی کلیک دێت')),
-              const SizedBox(height: 8),
+              SizedBox(height: 12),
+              TextField(controller: _description, maxLines: 2, maxLength: 1000, decoration: InputDecoration(labelText: tr('وەسف (ئارەزوومەندانە)'), hintText: tr('بۆ نموونە: بزوێنەر دەست پێناکات، دەنگی کلیک دێت'))),
+              SizedBox(height: 8),
 
               // ٣. شوێن
-              SectionTitle('٣. 📍 شوێنەکەت', trailing: TextButton.icon(onPressed: _locating ? null : _locate, icon: const Icon(Icons.my_location, size: 18), label: const Text('نوێکردنەوە'))),
+              SectionTitle(tr('٣. 📍 شوێنەکەت'), trailing: TextButton.icon(onPressed: _locating ? null : _locate, icon: Icon(Icons.my_location, size: 18), label: Text(tr('نوێکردنەوە')))),
               if (_locating)
-                const Card(child: Padding(padding: EdgeInsets.all(28), child: Column(children: [CircularProgressIndicator(), SizedBox(height: 12), Text('دۆزینەوەی شوێنەکەت...')])))
+                Card(child: Padding(padding: EdgeInsets.all(28), child: Column(children: [CircularProgressIndicator(), SizedBox(height: 12), Text(tr('دۆزینەوەی شوێنەکەت...'))])))
               else if (_position == null)
-                Card(child: ListTile(leading: const Icon(Icons.location_off, color: AppTheme.danger), title: const Text('شوێنەکەت دیاری نەکراوە'), trailing: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(80, 40)), onPressed: _locate, child: const Text('دۆزینەوە'))))
+                Card(child: ListTile(leading: Icon(Icons.location_off, color: AppTheme.danger), title: Text(tr('شوێنەکەت دیاری نەکراوە')), trailing: FilledButton(style: FilledButton.styleFrom(minimumSize: Size(80, 40)), onPressed: _locate, child: Text(tr('دۆزینەوە')))))
               else ...[
                 LocationMap(latitude: _position!.latitude, longitude: _position!.longitude),
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('وردی: ±${_position!.accuracy.round()} مەتر', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                  child: Text(tr('وردی: ±{meters} مەتر', {'meters': _position!.accuracy.round()}), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
                 ),
               ],
               const SizedBox(height: 12),
-              TextField(controller: _note, maxLength: 255, decoration: const InputDecoration(labelText: 'نیشانەی شوێن (ئارەزوومەندانە)', hintText: 'بۆ نموونە: نزیک پردی سەرچنار، لای بەنزینخانە', prefixIcon: Icon(Icons.place_outlined))),
+              TextField(controller: _note, maxLength: 255, decoration: InputDecoration(labelText: tr('نیشانەی شوێن (ئارەزوومەندانە)'), hintText: tr('بۆ نموونە: نزیک پردی سەرچنار، لای بەنزینخانە'), prefixIcon: Icon(Icons.place_outlined))),
               const SizedBox(height: 16),
 
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
                 onPressed: _ready ? _send : null,
                 icon: _sending ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Icon(Icons.send),
-                label: const Text('ناردنی داواکاری'),
+                label: Text(tr('ناردنی داواکاری')),
               ),
               if (!_ready && !_sending)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    _vehicleId == null ? 'ئۆتۆمبێل هەڵبژێرە' : _issue == null ? 'جۆری کێشە هەڵبژێرە' : 'چاوەڕێی شوێنەکەت بە',
+                    _vehicleId == null ? tr('ئۆتۆمبێل هەڵبژێرە') : _issue == null ? tr('جۆری کێشە هەڵبژێرە') : tr('چاوەڕێی شوێنەکەت بە'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 12),
                   ),

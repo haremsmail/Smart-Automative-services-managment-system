@@ -40,7 +40,7 @@ class Login extends Component
             $audit->record(null, 'login.failed', null, [], ['email' => $this->email]);
 
             $this->reset('password');
-            $this->addError('email', 'ئیمەیڵ یان پاسوۆرد هەڵەیە.');
+            $this->addError('email', __('ئیمەیڵ یان پاسوۆرد هەڵەیە.'));
 
             return;
         }
@@ -50,7 +50,7 @@ class Login extends Component
 
         if (! $user->isActive()) {
             Auth::logout();
-            $this->addError('email', 'ئەم هەژمارە ناچالاکە. تکایە بەڕێوەبەر پەیوەندی پێوە بکە.');
+            $this->addError('email', __('ئەم هەژمارە ناچالاکە. تکایە بەڕێوەبەر پەیوەندی پێوە بکە.'));
 
             return;
         }

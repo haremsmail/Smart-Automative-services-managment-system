@@ -1,19 +1,20 @@
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
+import '../core/i18n.dart';
 
 import '../core/api_client.dart';
 import '../core/theme.dart';
 
 // ------------------------------------------------------------ 📅 بەروار بە کوردی
 
-const _weekdays = {1: 'دووشەممە', 2: 'سێشەممە', 3: 'چوارشەممە', 4: 'پێنجشەممە', 5: 'هەینی', 6: 'شەممە', 7: 'یەکشەممە'};
+Map<int, String> get _weekdays => {1: tr('دووشەممە'), 2: tr('سێشەممە'), 3: tr('چوارشەممە'), 4: tr('پێنجشەممە'), 5: tr('هەینی'), 6: tr('شەممە'), 7: tr('یەکشەممە')};
 
 String kuDay(DateTime d) {
   final today = DateUtils.dateOnly(DateTime.now());
   final diff = DateUtils.dateOnly(d).difference(today).inDays;
-  if (diff == 0) return 'ئەمڕۆ';
-  if (diff == 1) return 'سبەینێ';
-  if (diff == -1) return 'دوێنێ';
+  if (diff == 0) return tr('ئەمڕۆ');
+  if (diff == 1) return tr('سبەینێ');
+  if (diff == -1) return tr('دوێنێ');
   return _weekdays[d.weekday]!;
 }
 
@@ -21,7 +22,7 @@ String kuDate(DateTime? d) => d == null ? '—' : '${kuDay(d)} ${DateFormat('yyy
 
 String kuDateTime(DateTime? d) => d == null ? '—' : '${kuDate(d)} · ${DateFormat('HH:mm').format(d)}';
 
-String money(num v) => '${NumberFormat('#,###').format(v)} د.ع';
+String money(num v) => '${NumberFormat('#,###').format(v)} ${tr('د.ع')}';
 
 // ------------------------------------------------------------ 🏷️ دۆخەکان بە ڕەنگ
 
@@ -71,9 +72,9 @@ class ErrorView extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('😕', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            Text(error is ApiException ? error.toString() : 'هەڵەیەک ڕوویدا.', textAlign: TextAlign.center),
+            Text(error is ApiException ? error.toString() : tr('هەڵەیەک ڕوویدا.'), textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('دووبارە هەوڵ بدەرەوە')),
+            OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(tr('دووبارە هەوڵ بدەرەوە'))),
           ]),
         ),
       );
@@ -109,7 +110,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 10),
+        padding: EdgeInsets.only(top: 8, bottom: 10),
         child: Row(children: [
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
           ?trailing,
@@ -124,13 +125,13 @@ class PlateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xFF1E293B), width: 2),
+          border: Border.all(color: Color(0xFF1E293B), width: 2),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(plate, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: .5)),
+        child: Text(plate, style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: .5)),
       );
 }
 
@@ -148,18 +149,18 @@ void showMessage(BuildContext context, Object messageOrError, {bool error = fals
     ));
 }
 
-Future<bool> confirmDialog(BuildContext context, String title, String body, {String confirm = 'بەڵێ', bool danger = false}) async =>
+Future<bool> confirmDialog(BuildContext context, String title, String body, {String? confirm, bool danger = false}) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('نەخێر')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('نەخێر'))),
           FilledButton(
             style: danger ? FilledButton.styleFrom(backgroundColor: AppTheme.danger, minimumSize: const Size(88, 44)) : FilledButton.styleFrom(minimumSize: const Size(88, 44)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(confirm),
+            child: Text(confirm ?? tr('بەڵێ')),
           ),
         ],
       ),

@@ -24,7 +24,7 @@
                     @if ($matches->isNotEmpty())
                         <div class="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
                             @foreach ($matches as $v)
-                                <button type="button" wire:click="pickVehicle({{ $v->id }})" class="flex w-full justify-between px-3 py-2 text-right text-sm hover:bg-blue-50 dark:hover:bg-slate-700">
+                                <button type="button" wire:click="pickVehicle({{ $v->id }})" class="flex w-full justify-between px-3 py-2 text-start text-sm hover:bg-blue-50 dark:hover:bg-slate-700">
                                     <span class="font-mono font-bold">{{ $v->plate_number }}</span>
                                     <span class="text-xs text-slate-500">{{ $v->title() }} · {{ $v->customer?->full_name }}</span>
                                 </button>
@@ -54,11 +54,11 @@
         <table class="w-full text-sm">
             <thead class="bg-slate-50 text-xs text-slate-500 dark:bg-slate-800/60">
                 <tr>
-                    <th class="px-4 py-3 text-right">ژمارە</th>
-                    <th class="px-4 py-3 text-right">ئۆتۆمبێل / کڕیار</th>
-                    <th class="px-4 py-3 text-right">ئەنجام</th>
-                    <th class="px-4 py-3 text-right">وەستا</th>
-                    <th class="px-4 py-3 text-right">دۆخ</th>
+                    <th class="px-4 py-3 text-start">ژمارە</th>
+                    <th class="px-4 py-3 text-start">ئۆتۆمبێل / کڕیار</th>
+                    <th class="px-4 py-3 text-start">ئەنجام</th>
+                    <th class="px-4 py-3 text-start">وەستا</th>
+                    <th class="px-4 py-3 text-start">دۆخ</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">

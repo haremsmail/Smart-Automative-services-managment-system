@@ -90,12 +90,12 @@ class RepairRequest extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return __(self::STATUSES[$this->status] ?? $this->status);
     }
 
     public function issueLabel(): string
     {
-        return self::ISSUE_TYPES[$this->issue_type]['label'] ?? $this->issue_type;
+        return __(self::ISSUE_TYPES[$this->issue_type]['label'] ?? $this->issue_type);
     }
 
     public function requiredSkill(): ?string

@@ -57,7 +57,7 @@ class Estimate extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->effectiveStatus()] ?? $this->status;
+        return __(self::STATUSES[$this->effectiveStatus()] ?? $this->status);
     }
 
     public function isDraft(): bool

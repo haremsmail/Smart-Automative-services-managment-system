@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/i18n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -30,7 +31,7 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
   Timer? _timer;
   bool _cancelling = false;
 
-  static const _steps = ['نێردرا', 'وەرگیرا', 'لە ڕێگادایە', 'گەیشت', 'تەواو'];
+  static List<String> get _steps => [tr('نێردرا'), tr('وەرگیرا'), tr('لە ڕێگادایە'), tr('گەیشت'), tr('تەواو')];
 
   @override
   void initState() {
@@ -64,11 +65,11 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
   Future<void> _call(String? phone) async {
     if (phone == null || phone.isEmpty) return;
     final uri = Uri(scheme: 'tel', path: phone);
-    if (!await launchUrl(uri) && mounted) showMessage(context, 'نەتوانرا پەیوەندی بکرێت.', error: true);
+    if (!await launchUrl(uri) && mounted) showMessage(context, tr('نەتوانرا پەیوەندی بکرێت.'), error: true);
   }
 
   Future<void> _cancel() async {
-    final ok = await confirmDialog(context, 'هەڵوەشاندنەوە', 'دڵنیایت دەتەوێت داواکارییەکە هەڵبوەشێنیتەوە؟', confirm: 'هەڵوەشاندنەوە', danger: true);
+    final ok = await confirmDialog(context, tr('هەڵوەشاندنەوە'), tr('دڵنیایت دەتەوێت داواکارییەکە هەڵبوەشێنیتەوە؟'), confirm: tr('هەڵوەشاندنەوە'), danger: true);
     if (!ok || !mounted) return;
     setState(() => _cancelling = true);
     try {
@@ -87,7 +88,7 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
     final r = _request;
 
     return Scaffold(
-      appBar: AppBar(title: Text(r?.reference ?? 'داواکاری')),
+      appBar: AppBar(title: Text(r?.reference ?? tr('داواکاری'))),
       body: r == null
           ? (_error != null ? ErrorView(error: _error!, onRetry: _fetch) : const LoadingView())
           : RefreshIndicator(
@@ -110,7 +111,7 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.outline)),
                             const SizedBox(width: 8),
-                            Text('خۆکارانە نوێ دەبێتەوە', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                            Text(tr('خۆکارانە نوێ دەبێتەوە'), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
                           ]),
                         ),
                     ]),
@@ -126,20 +127,20 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       leading: const CircleAvatar(radius: 24, child: Text('👨‍🔧', style: TextStyle(fontSize: 22))),
                       title: Text(r.technicianName!, style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text(r.status == 'dispatched' ? 'لە ڕێگادایە بۆ لات 🚗' : 'وەستای تۆ'),
+                      subtitle: Text(r.status == 'dispatched' ? tr('لە ڕێگادایە بۆ لات 🚗') : tr('وەستای تۆ')),
                       trailing: r.technicianPhone == null
                           ? null
-                          : IconButton.filled(onPressed: () => _call(r.technicianPhone), icon: const Icon(Icons.call), tooltip: 'پەیوەندی'),
+                          : IconButton.filled(onPressed: () => _call(r.technicianPhone), icon: const Icon(Icons.call), tooltip: tr('پەیوەندی')),
                     ),
                   ),
 
                 if (r.resolutionNotes != null) ...[
                   const SizedBox(height: 14),
-                  Card(color: AppTheme.success.withValues(alpha: .08), child: ListTile(leading: const Icon(Icons.check_circle, color: AppTheme.success), title: const Text('چی کرا'), subtitle: Text(r.resolutionNotes!))),
+                  Card(color: AppTheme.success.withValues(alpha: .08), child: ListTile(leading: const Icon(Icons.check_circle, color: AppTheme.success), title: Text(tr('چی کرا')), subtitle: Text(r.resolutionNotes!))),
                 ],
                 if (r.cancelReason != null) ...[
                   const SizedBox(height: 14),
-                  Card(child: ListTile(leading: const Icon(Icons.info_outline), title: const Text('هۆکار'), subtitle: Text(r.cancelReason!))),
+                  Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(tr('هۆکار')), subtitle: Text(r.cancelReason!))),
                 ],
                 const SizedBox(height: 14),
 
@@ -155,10 +156,10 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                     child: ListTile(
                       leading: const Text('📡', style: TextStyle(fontSize: 26)),
                       title: Text(
-                        r.status == 'arrived' ? 'وەستا گەیشتە لات ✅' : 'وەستا ${r.technicianDistanceKm?.toStringAsFixed(1) ?? '?'} کم لێتەوە دوورە',
+                        r.status == 'arrived' ? tr('وەستا گەیشتە لات ✅') : tr('وەستا {km} کم لێتەوە دوورە', {'km': r.technicianDistanceKm?.toStringAsFixed(1) ?? '?'}),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      subtitle: Text(r.technicianLocationAt == null ? 'شوێنی ڕاستەوخۆ' : 'دوایین نوێکردنەوە: ${kuDateTime(r.technicianLocationAt)}'),
+                      subtitle: Text(r.technicianLocationAt == null ? tr('شوێنی ڕاستەوخۆ') : tr('دوایین نوێکردنەوە: {time}', {'time': kuDateTime(r.technicianLocationAt)})),
                     ),
                   ),
                 ] else ...[
@@ -167,7 +168,7 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                   if (r.status == 'dispatched')
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('📡 چاوەڕێی شوێنی وەستا...', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                      child: Text(tr('📡 چاوەڕێی شوێنی وەستا...'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
                     ),
                 ],
                 const SizedBox(height: 10),
@@ -177,12 +178,12 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                       ListTile(
                         leading: const Icon(Icons.store_outlined),
                         title: Text(r.branchName!),
-                        subtitle: Text(r.distanceKm == null ? 'لقی گەراج' : 'نزیکترین لق · ${r.distanceKm!.toStringAsFixed(1)} کم'),
+                        subtitle: Text(r.distanceKm == null ? tr('لقی گەراج') : tr('نزیکترین لق · {km} کم', {'km': r.distanceKm!.toStringAsFixed(1)})),
                         trailing: r.branchPhone == null ? null : IconButton(onPressed: () => _call(r.branchPhone), icon: const Icon(Icons.call_outlined)),
                       ),
                     if (r.locationNote != null) ListTile(leading: const Icon(Icons.place_outlined), title: Text(r.locationNote!)),
                     if (r.description != null) ListTile(leading: const Icon(Icons.notes), title: Text(r.description!)),
-                    ListTile(leading: const Icon(Icons.schedule), title: Text(kuDateTime(r.createdAt)), subtitle: const Text('کاتی ناردن')),
+                    ListTile(leading: const Icon(Icons.schedule), title: Text(kuDateTime(r.createdAt)), subtitle: Text(tr('کاتی ناردن'))),
                   ]),
                 ),
 
@@ -192,7 +193,7 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                     style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger, side: const BorderSide(color: AppTheme.danger)),
                     onPressed: _cancelling ? null : _cancel,
                     icon: const Icon(Icons.close),
-                    label: const Text('هەڵوەشاندنەوەی داواکاری'),
+                    label: Text(tr('هەڵوەشاندنەوەی داواکاری')),
                   ),
                 ],
               ]),

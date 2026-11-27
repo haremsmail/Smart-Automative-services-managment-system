@@ -99,7 +99,7 @@
                             <ul class="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700 dark:bg-slate-900">
                                 @foreach ($transferResults as $c)
                                     <li wire:key="t-{{ $c->id }}">
-                                        <button type="button" wire:click="pickTransferCustomer({{ $c->id }})" class="flex w-full justify-between px-4 py-2 text-right text-xs hover:bg-violet-50 dark:hover:bg-slate-800">
+                                        <button type="button" wire:click="pickTransferCustomer({{ $c->id }})" class="flex w-full justify-between px-4 py-2 text-start text-xs hover:bg-violet-50 dark:hover:bg-slate-800">
                                             <span class="font-semibold">{{ $c->full_name }}</span>
                                             <span class="font-mono text-slate-500" dir="ltr">{{ $c->phone }}</span>
                                         </button>
@@ -140,11 +140,11 @@
                     <p class="mt-1 text-[11px] text-slate-400">کارنامە، پشکنین و گەرەنتییەکان خۆکارانە لێرە دەردەکەون.</p>
                 </div>
             @else
-                <ol class="relative border-r-2 border-slate-200 pr-6 dark:border-slate-700">
+                <ol class="relative border-s-2 border-slate-200 ps-6 dark:border-slate-700">
                     @foreach ($timeline as $item)
                         @php $t = $types[$item['type']]; @endphp
                         <li class="relative mb-6 last:mb-0">
-                            <span class="absolute -right-[31px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-white dark:ring-slate-900 {{ $t['dot'] }}"></span>
+                            <span class="absolute -start-[31px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-white dark:ring-slate-900 {{ $t['dot'] }}"></span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="rounded-md border px-2 py-0.5 text-[10px] font-semibold {{ $t['badge'] }}">{{ $t['label'] }}</span>
                                 <span class="text-xs font-bold text-slate-900 dark:text-white">{{ $item['title'] }}</span>

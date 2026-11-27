@@ -43,14 +43,14 @@
     {{-- Table --}}
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
+            <table class="w-full text-start text-xs">
                 <thead class="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                     <tr>
                         <th class="px-4 py-3.5 font-semibold">کڕیار</th>
                         <th class="px-4 py-3.5 font-semibold">تەلەفۆن</th>
                         <th class="px-4 py-3.5 font-semibold">جۆر</th>
                         <th class="px-4 py-3.5 font-semibold">ئۆتۆمبێلەکان</th>
-                        <th class="px-4 py-3.5 text-left font-semibold">کردارەکان</th>
+                        <th class="px-4 py-3.5 text-end font-semibold">کردارەکان</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -64,7 +64,7 @@
                                     <div>
                                         <a href="{{ route('customers.show', $customer->id) }}" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">{{ $customer->full_name }}</a>
                                         @if ($customer->trashed())
-                                            <span class="mr-1 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-700 dark:text-slate-300">ئەرشیف</span>
+                                            <span class="ms-1 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-700 dark:text-slate-300">ئەرشیف</span>
                                         @endif
                                         @if ($customer->email)
                                             <div class="font-mono text-[11px] text-slate-400" dir="ltr">{{ $customer->email }}</div>
@@ -90,7 +90,7 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-left">
+                            <td class="whitespace-nowrap px-4 py-3 text-end">
                                 <div class="flex items-center justify-end gap-2">
                                     @if ($customer->trashed())
                                         @can('customers.delete')
@@ -113,7 +113,7 @@
                                 @if ($search !== '')
                                     هیچ کڕیارێک بۆ «{{ $search }}» نەدۆزرایەوە.
                                     @can('customers.create')
-                                        <a href="{{ route('customers.create') }}" class="mr-1 font-semibold text-blue-600 hover:underline">کڕیاری نوێ زیاد بکە</a>
+                                        <a href="{{ route('customers.create') }}" class="ms-1 font-semibold text-blue-600 hover:underline">کڕیاری نوێ زیاد بکە</a>
                                     @endcan
                                 @else
                                     هێشتا هیچ کڕیارێک تۆمار نەکراوە.

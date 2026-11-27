@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/i18n.dart';
+import '../../widgets/language_picker.dart';
 
 import '../../core/api_client.dart';
 import '../../core/location.dart';
@@ -31,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final c = await context.read<ApiService>().updateLocation(p.latitude, p.longitude);
       if (!mounted) return;
       context.read<Session>().updateCustomer(c);
-      showMessage(context, '📍 شوێنەکەت پاشەکەوتکرا');
+      showMessage(context, tr('📍 شوێنەکەت پاشەکەوتکرا'));
     } on LocationException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
     } on ApiException catch (e) {
@@ -42,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
-    final ok = await confirmDialog(context, 'دەرچوون', 'دڵنیایت دەتەوێت دەربچیت؟', confirm: 'دەرچوون', danger: true);
+    final ok = await confirmDialog(context, tr('دەرچوون'), tr('دڵنیایت دەتەوێت دەربچیت؟'), confirm: tr('دەرچوون'), danger: true);
     if (ok && mounted) await context.read<Session>().logout();
   }
 
@@ -54,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (c == null) return const LoadingView();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('پرۆفایل')),
+      appBar: AppBar(title: Text(tr('پرۆفایل'))),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         // سەرەوە
         Card(
@@ -73,7 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(c.phone, textDirection: TextDirection.ltr, style: TextStyle(color: Theme.of(context).colorScheme.outline)),
                 ]),
               ),
-              IconButton.filledTonal(onPressed: () => _push(const EditProfileScreen()), icon: const Icon(Icons.edit_outlined), tooltip: 'دەستکاری'),
+              IconButton.filledTonal(onPressed: () => _push(const EditProfileScreen()), icon: const Icon(Icons.edit_outlined), tooltip: tr('دەستکاری')),
             ]),
           ),
         ),
@@ -81,29 +83,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         Card(
           child: Column(children: [
-            ListTile(leading: const Icon(Icons.alternate_email), title: const Text('ئیمەیڵ'), subtitle: Text(c.email ?? '—')),
-            ListTile(leading: const Icon(Icons.chat_outlined), title: const Text('واتسئاپ'), subtitle: Text(c.whatsapp ?? '—', textDirection: TextDirection.ltr)),
-            ListTile(leading: const Icon(Icons.home_outlined), title: const Text('ناونیشان'), subtitle: Text(c.address ?? '—')),
+            ListTile(leading: const Icon(Icons.alternate_email), title: Text(tr('ئیمەیڵ')), subtitle: Text(c.email ?? '—')),
+            ListTile(leading: Icon(Icons.chat_outlined), title: Text(tr('واتسئاپ')), subtitle: Text(c.whatsapp ?? '—', textDirection: TextDirection.ltr)),
+            ListTile(leading: Icon(Icons.home_outlined), title: Text(tr('ناونیشان')), subtitle: Text(c.address ?? '—')),
           ]),
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
 
         // 📍 شوێن
-        SectionTitle('📍 شوێنی من', trailing: TextButton.icon(
+        SectionTitle(tr('📍 شوێنی من'), trailing: TextButton.icon(
           onPressed: _locating ? null : _saveLocation,
-          icon: _locating ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.my_location, size: 18),
-          label: Text(c.location == null ? 'دیاریکردن' : 'نوێکردنەوە'),
+          icon: _locating ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Icons.my_location, size: 18),
+          label: Text(c.location == null ? tr('دیاریکردن') : tr('نوێکردنەوە')),
         )),
         if (c.location != null)
           LocationMap(latitude: c.location!.latitude, longitude: c.location!.longitude, height: 160, markerColor: AppTheme.primary)
         else
-          Card(child: ListTile(leading: const Icon(Icons.location_off_outlined), title: const Text('هێشتا شوێنت دیاری نەکردووە'), subtitle: const Text('یارمەتی گەراج دەدات زووتر بتدۆزێتەوە'))),
+          Card(child: ListTile(leading: Icon(Icons.location_off_outlined), title: Text(tr('هێشتا شوێنت دیاری نەکردووە')), subtitle: Text(tr('یارمەتی گەراج دەدات زووتر بتدۆزێتەوە')))),
         const SizedBox(height: 20),
 
         Card(
           child: Column(children: [
-            ListTile(leading: const Icon(Icons.car_crash_outlined), title: const Text('داواکارییەکانی چاککردنەوە'), trailing: const Icon(Icons.chevron_left), onTap: () => _push(const RepairRequestsScreen())),
-            ListTile(leading: const Icon(Icons.lock_outline), title: const Text('گۆڕینی پاسوۆرد'), trailing: const Icon(Icons.chevron_left), onTap: () => _push(const ChangePasswordScreen())),
+            ListTile(leading: const Icon(Icons.car_crash_outlined), title: Text(tr('داواکارییەکانی چاککردنەوە')), trailing: const Icon(Icons.chevron_right), onTap: () => _push(const RepairRequestsScreen())),
+            ListTile(leading: const Icon(Icons.lock_outline), title: Text(tr('گۆڕینی پاسوۆرد')), trailing: const Icon(Icons.chevron_right), onTap: () => _push(const ChangePasswordScreen())),
+            // 🌍 زمان
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(tr('زمان')),
+              subtitle: Text(I18n.current.nativeName),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLanguagePicker(context),
+            ),
           ]),
         ),
         const SizedBox(height: 20),
@@ -111,10 +121,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger, side: const BorderSide(color: AppTheme.danger)),
           onPressed: _logout,
           icon: const Icon(Icons.logout),
-          label: const Text('دەرچوون'),
+          label: Text(tr('دەرچوون')),
         ),
         const SizedBox(height: 12),
-        Text('AutoMaster · وەشانی 1.0', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+        Text(tr('AutoMaster · وەشانی 1.0'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
       ]),
     );
   }

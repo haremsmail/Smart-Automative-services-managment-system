@@ -59,10 +59,10 @@ class Create extends Component
     public function next(): void
     {
         if ($this->step === 1) {
-            $this->validate(['branch_id' => 'required|exists:branches,id', 'service_ids' => 'required|array|min:1'], ['service_ids.required' => 'لانیکەم یەک خزمەتگوزاری هەڵبژێرە.']);
+            $this->validate(['branch_id' => 'required|exists:branches,id', 'service_ids' => 'required|array|min:1'], ['service_ids.required' => __('لانیکەم یەک خزمەتگوزاری هەڵبژێرە.')]);
         }
         if ($this->step === 2) {
-            $this->validate(['time' => 'required'], ['time.required' => 'کاتێک هەڵبژێرە.']);
+            $this->validate(['time' => 'required'], ['time.required' => __('کاتێک هەڵبژێرە.')]);
         }
         $this->step++;
     }
@@ -82,18 +82,18 @@ class Create extends Component
             'model' => ['required', 'string', 'max:60'],
             'customer_notes' => ['nullable', 'string', 'max:500'],
         ], [
-            'full_name.required' => 'ناوت بنووسە.',
-            'phone.required' => 'ژمارەی تەلەفۆن بنووسە.',
-            'phone.regex' => 'ژمارەی تەلەفۆن دروست نییە.',
-            'plate_number.required' => 'ژمارەی تابلۆ بنووسە.',
-            'make.required' => 'جۆری ئۆتۆمبێل بنووسە.',
-            'model.required' => 'مۆدێل بنووسە.',
+            'full_name.required' => __('ناوت بنووسە.'),
+            'phone.required' => __('ژمارەی تەلەفۆن بنووسە.'),
+            'phone.regex' => __('ژمارەی تەلەفۆن دروست نییە.'),
+            'plate_number.required' => __('ژمارەی تابلۆ بنووسە.'),
+            'make.required' => __('جۆری ئۆتۆمبێل بنووسە.'),
+            'model.required' => __('مۆدێل بنووسە.'),
         ]);
 
         // پاراستن لە سپام: ٣ نۆرە لە کاتژمێرێکدا بۆ هەر IP
         $key = 'booking:'.request()->ip();
         if (RateLimiter::tooManyAttempts($key, 3)) {
-            $this->addError('phone', 'زۆر هەوڵدرا. تکایە دواتر هەوڵ بدەرەوە یان پەیوەندی بە گەراجەوە بکە.');
+            $this->addError('phone', __('زۆر هەوڵدرا. تکایە دواتر هەوڵ بدەرەوە یان پەیوەندی بە گەراجەوە بکە.'));
 
             return;
         }

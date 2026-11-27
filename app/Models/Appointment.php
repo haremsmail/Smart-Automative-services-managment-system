@@ -82,12 +82,12 @@ class Appointment extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return __(self::STATUSES[$this->status] ?? $this->status);
     }
 
     public function sourceLabel(): string
     {
-        return self::SOURCES[$this->source] ?? $this->source;
+        return __(self::SOURCES[$this->source] ?? $this->source);
     }
 
     public function totalPrice(): float

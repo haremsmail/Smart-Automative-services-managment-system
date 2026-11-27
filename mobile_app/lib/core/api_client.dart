@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'config.dart';
+import 'i18n.dart';
 import 'token_storage.dart';
 
 /// هەڵەیەک لە API. `message` بە کوردی و ئامادەیە بۆ پیشاندان.
@@ -48,6 +49,7 @@ class ApiClient {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
+      'Accept-Language': I18n.current.code, // 🌍 سێرڤەر بە هەمان زمان وەڵام دەداتەوە
     };
 
     http.Response res;
@@ -56,10 +58,10 @@ class ApiClient {
       if (body != null) request.body = jsonEncode(body);
       res = await http.Response.fromStream(await _http.send(request).timeout(AppConfig.requestTimeout));
     } on TimeoutException {
-      throw ApiException('سێرڤەر وەڵامی نەدایەوە. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.');
+      throw ApiException(tr('سێرڤەر وەڵامی نەدایەوە. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.'));
     } on http.ClientException {
       // ئینتەرنێت نییە، یان سێرڤەر کار ناکات
-      throw ApiException('ناتوانرێت پەیوەندی بە سێرڤەرەوە بکرێت. ئینتەرنێتەکەت بپشکنە.');
+      throw ApiException(tr('ناتوانرێت پەیوەندی بە سێرڤەرەوە بکرێت. ئینتەرنێتەکەت بپشکنە.'));
     }
 
     final decoded = res.body.isEmpty ? null : _tryDecode(res.body);
@@ -71,7 +73,7 @@ class ApiClient {
     if (res.statusCode == 401) {
       await tokens.clear();
       onUnauthorized?.call();
-      throw ApiException('کاتی چوونەژوورەوەت بەسەرچوو. تکایە دووبارە وەرە ژوورەوە.', statusCode: 401);
+      throw ApiException(tr('کاتی چوونەژوورەوەت بەسەرچوو. تکایە دووبارە وەرە ژوورەوە.'), statusCode: 401);
     }
 
     throw _toException(res.statusCode, decoded);
@@ -100,11 +102,11 @@ class ApiClient {
     }
 
     message = switch (status) {
-      403 => message ?? 'ڕێگەت پێنەدراوە.',
-      404 => 'نەدۆزرایەوە.',
-      429 => 'زۆر هەوڵت دا. تکایە خولەکێک چاوەڕێ بکە.',
-      >= 500 => 'کێشەیەک لە سێرڤەر هەیە. دواتر هەوڵ بدەرەوە.',
-      _ => message ?? 'هەڵەیەک ڕوویدا.',
+      403 => message ?? tr('ڕێگەت پێنەدراوە.'),
+      404 => tr('نەدۆزرایەوە.'),
+      429 => tr('زۆر هەوڵت دا. تکایە خولەکێک چاوەڕێ بکە.'),
+      >= 500 => tr('کێشەیەک لە سێرڤەر هەیە. دواتر هەوڵ بدەرەوە.'),
+      _ => message ?? tr('هەڵەیەک ڕوویدا.'),
     };
 
     return ApiException(message, statusCode: status, fieldErrors: fieldErrors);

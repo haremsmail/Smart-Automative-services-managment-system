@@ -37,6 +37,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\EnsureUserIsActive;
 
+// 🌍 گۆڕینی زمان: /lang/ku · /lang/ar · /lang/en ← دەگەڕێتەوە بۆ هەمان پەڕە
+Route::get('/lang/{locale}', function (string $locale) {
+    abort_unless(array_key_exists($locale, \App\Http\Middleware\SetLocale::LOCALES), 404);
+    session(['locale' => $locale]);
+
+    return redirect()->back(fallback: '/')->withCookie(cookie()->forever('locale', $locale));
+})->name('locale.switch');
+
 // پەڕەی سەرەکی: هەر کەسە دەچێتە یەکەم پەڕەیەک کە دەسەڵاتی هەیە (وەستا ← تابلۆ، کاشێر ← کڕیاران...)
 Route::get('/', function () {
     $route = Auth::user()->homeRoute();
