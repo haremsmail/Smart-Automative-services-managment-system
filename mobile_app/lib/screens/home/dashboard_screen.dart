@@ -10,6 +10,8 @@ import '../appointments/book_appointment_screen.dart';
 import '../repair/new_repair_request_screen.dart';
 import '../repair/repair_requests_screen.dart';
 import '../repair/repair_tracking_screen.dart';
+import '../reports/estimate_screen.dart';
+import '../reports/reports_screen.dart';
 
 /// 🏠 شاشەی سەرەکی: دوگمەی گەورەی 🚨، داواکارییە کراوەکان، نۆرەی داهاتوو
 class DashboardScreen extends StatefulWidget {
@@ -21,7 +23,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  late Future<(List<RepairRequest>, List<Appointment>)> _future;
+  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>)> _future;
 
   @override
   void initState() {
@@ -29,10 +31,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _future = _load();
   }
 
-  Future<(List<RepairRequest>, List<Appointment>)> _load() async {
+  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>)> _load() async {
     final api = context.read<ApiService>();
-    final results = await Future.wait([api.repairRequests(), api.appointments()]);
-    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>);
+    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates()]);
+    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>);
   }
 
   Future<void> _refresh() async {
@@ -66,6 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Expanded(child: _QuickAction(icon: Icons.event_available, label: 'نۆرە بگرە', color: AppTheme.primary, onTap: () => _open(const BookAppointmentScreen()))),
               const SizedBox(width: 12),
               Expanded(child: _QuickAction(icon: Icons.directions_car, label: 'ئۆتۆمبێلەکانم', color: AppTheme.success, onTap: () => widget.onOpenTab(1))),
+              const SizedBox(width: 12),
+              Expanded(child: _QuickAction(icon: Icons.fact_check_outlined, label: 'ڕاپۆرتەکان', color: AppTheme.warning, onTap: () => _open(const ReportsScreen()))),
             ]),
             const SizedBox(height: 24),
 
@@ -75,12 +79,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: LoadingView());
                 if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
 
-                final (requests, appointments) = snap.data!;
+                final (requests, appointments, estimates) = snap.data!;
+                final waiting = estimates.where((e) => e.awaitingDecision).toList();
                 final open = requests.where((r) => r.isOpen).toList();
                 final upcoming = appointments.where((a) => a.isActive).toList()
                   ..sort((a, b) => (a.scheduledAt ?? DateTime(0)).compareTo(b.scheduledAt ?? DateTime(0)));
 
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  // 💬 M5: گەراج چاوەڕێی پەسەندکردنی کڕیارە
+                  if (waiting.isNotEmpty) ...[
+                    for (final e in waiting) ...[EstimateCard(estimate: e, onTap: () => _open(EstimateScreen(estimateId: e.id))), const SizedBox(height: 10)],
+                    const SizedBox(height: 14),
+                  ],
                   if (open.isNotEmpty) ...[
                     const SectionTitle('🚨 داواکارییە کراوەکان'),
                     for (final r in open) ...[RepairRequestCard(request: r, onTap: () => _open(RepairTrackingScreen(requestId: r.id))), const SizedBox(height: 10)],

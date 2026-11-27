@@ -234,3 +234,128 @@ class RepairRequest {
         _ => -1,
       };
 }
+
+// ============================================================ 🔍 M4: ڕاپۆرتی تەندروستی
+
+class InspectionMediaItem {
+  final String type; // photo | video
+  final String url;
+  final String? aiSummary;
+
+  InspectionMediaItem.fromJson(Map<String, dynamic> j)
+      : type = j['type'] ?? 'photo',
+        url = j['url'] ?? '',
+        aiSummary = j['ai_summary'];
+
+  bool get isVideo => type == 'video';
+}
+
+class InspectionReportItem {
+  final int id;
+  final String? category;
+  final String name;
+  final String condition; // good | fair | poor
+  final String conditionLabel;
+  final String? notes;
+  final List<InspectionMediaItem> media;
+
+  InspectionReportItem.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        category = j['category'],
+        name = j['name'] ?? '',
+        condition = j['condition'] ?? 'pending',
+        conditionLabel = j['condition_label'] ?? '',
+        notes = j['notes'],
+        media = ((j['media'] ?? []) as List).map((e) => InspectionMediaItem.fromJson(e as Map<String, dynamic>)).toList();
+
+  String get emoji => switch (condition) { 'good' => '🟢', 'fair' => '🟡', 'poor' => '🔴', _ => '⚪' };
+  bool get needsAttention => condition == 'fair' || condition == 'poor';
+}
+
+class InspectionReport {
+  final int id;
+  final String reference;
+  final String? vehiclePlate;
+  final String? vehicleTitle;
+  final int? healthScore;
+  final int good, fair, poor;
+  final DateTime? sentAt;
+  // تەنها لە وردەکاریدا
+  final String? summary;
+  final String? inspector;
+  final String? reportUrl;
+  final List<InspectionReportItem> items;
+
+  InspectionReport.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        reference = j['reference'] ?? '',
+        vehiclePlate = j['vehicle']?['plate_number'],
+        vehicleTitle = j['vehicle']?['title'],
+        healthScore = j['health_score'],
+        good = j['counts']?['good'] ?? 0,
+        fair = j['counts']?['fair'] ?? 0,
+        poor = j['counts']?['poor'] ?? 0,
+        sentAt = _t(j['sent_at']),
+        summary = j['summary'],
+        inspector = j['inspector'],
+        reportUrl = j['report_url'],
+        items = ((j['items'] ?? []) as List).map((e) => InspectionReportItem.fromJson(e as Map<String, dynamic>)).toList();
+}
+
+// ============================================================ 💬 M5: خەمڵاندن و پەسەندکردن
+
+class EstimateLineItem {
+  final int id;
+  final String description;
+  final String type;
+  final String priority; // urgent | recommended
+  final double? hours;
+  final double subtotal;
+  final String decision; // pending | approved | declined
+
+  EstimateLineItem.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        description = j['description'] ?? '',
+        type = j['type'] ?? 'labor',
+        priority = j['priority'] ?? 'recommended',
+        hours = _d(j['estimated_hours']),
+        subtotal = _d(j['subtotal']) ?? 0,
+        decision = j['decision'] ?? 'pending';
+
+  bool get isUrgent => priority == 'urgent';
+}
+
+class Estimate {
+  final int id;
+  final String number;
+  final String status;
+  final String statusLabel;
+  final bool awaitingDecision;
+  final String? vehiclePlate;
+  final String? vehicleTitle;
+  final String? advisorNotes;
+  final double grandTotal;
+  final double approvedTotal;
+  final double totalHours;
+  final int? inspectionId;
+  final DateTime? sentAt;
+  final DateTime? expiresAt;
+  final List<EstimateLineItem> lines;
+
+  Estimate.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        number = j['number'] ?? '',
+        status = j['status'] ?? '',
+        statusLabel = j['status_label'] ?? '',
+        awaitingDecision = j['awaiting_decision'] ?? false,
+        vehiclePlate = j['vehicle']?['plate_number'],
+        vehicleTitle = j['vehicle']?['title'],
+        advisorNotes = j['advisor_notes'],
+        grandTotal = _d(j['grand_total']) ?? 0,
+        approvedTotal = _d(j['approved_total']) ?? 0,
+        totalHours = _d(j['total_hours']) ?? 0,
+        inspectionId = j['inspection_id'],
+        sentAt = _t(j['sent_at']),
+        expiresAt = _t(j['expires_at']),
+        lines = ((j['lines'] ?? []) as List).map((e) => EstimateLineItem.fromJson(e as Map<String, dynamic>)).toList();
+}

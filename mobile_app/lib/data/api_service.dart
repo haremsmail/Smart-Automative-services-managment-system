@@ -140,4 +140,22 @@ class ApiService {
 
   Future<RepairRequest> cancelRepairRequest(int id, {String? reason}) async =>
       RepairRequest.fromJson((await client.post('/repair-requests/$id/cancel', {'reason': ?reason}))['data']);
+
+  // ------------------------------------------------------------ 🔍 M4: ڕاپۆرتی تەندروستی
+
+  Future<List<InspectionReport>> inspections() async => _list(await client.get('/inspections'), InspectionReport.fromJson);
+
+  Future<InspectionReport> inspection(int id) async =>
+      InspectionReport.fromJson((await client.get('/inspections/$id'))['data']);
+
+  // ------------------------------------------------------------ ✅ M5: پەسەندکردن
+
+  Future<List<Estimate>> estimates() async => _list(await client.get('/estimates'), Estimate.fromJson);
+
+  Future<Estimate> estimate(int id) async => Estimate.fromJson((await client.get('/estimates/$id'))['data']);
+
+  /// decisions: {lineId: 'approved' | 'declined'}
+  Future<Estimate> decideEstimate(int id, Map<int, String> decisions) async => Estimate.fromJson((await client.post('/estimates/$id/decide', {
+        'decisions': decisions.map((k, v) => MapEntry('$k', v)),
+      }))['data']);
 }

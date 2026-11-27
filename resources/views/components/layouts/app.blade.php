@@ -221,29 +221,46 @@
                         </div>
                     @endcanany
 
+                    {{-- Module 4 + 5: Digital Inspection, Consultation & Approval --}}
+                    @canany(['inspections.view', 'estimates.view'])
+                        @php
+                            $m45 = [
+                                ['inspections.view', 'inspections.index', 'inspections.*', '🔍 M4 · پشکنینی دیجیتاڵی و AI', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                                ['estimates.view', 'estimates.index', 'estimates.*', '💬 M5 · خەمڵاندن و پەسەندکردن', 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
+                            ];
+                        @endphp
+                        <div>
+                            <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                M4 · M5 · پشکنین و ڕاوێژکاری
+                            </div>
+                            <nav class="space-y-1">
+                                @foreach ($m45 as [$perm, $route, $pattern, $text, $icon])
+                                    @can($perm)
+                                        <a href="{{ route($route) }}"
+                                           class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {{ request()->routeIs($pattern) ? 'bg-blue-50 text-blue-700 shadow-sm dark:bg-blue-900/40 dark:text-blue-300 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white' }}">
+                                            <svg class="h-4 w-4 shrink-0 {{ request()->routeIs($pattern) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icon }}"/>
+                                            </svg>
+                                            <span>{{ $text }}</span>
+                                        </a>
+                                    @endcan
+                                @endforeach
+                            </nav>
+                        </div>
+                    @endcanany
+
                     {{-- Upcoming Modules Section --}}
                     <div>
                         <div class="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            مۆدیوولەکانی وۆرکشۆپ
+                            مۆدیوولەکانی داهاتوو
                         </div>
                         <nav class="space-y-1">
-
-
-                            <div class="flex items-center justify-between rounded-xl px-3 py-2 text-slate-400 dark:text-slate-500 cursor-not-allowed">
-                                <span class="flex items-center gap-3">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                                    </svg>
-                                    <span>M4 · پشکنینی دیجیتاڵی</span>
-                                </span>
-                            </div>
-
                             <div class="flex items-center justify-between rounded-xl px-3 py-2 text-slate-400 dark:text-slate-500 cursor-not-allowed">
                                 <span class="flex items-center gap-3">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                                     </svg>
-                                    <span>M5 · کۆگا و پارچەکان</span>
+                                    <span>کۆگا و پارچەکان</span>
                                 </span>
                             </div>
 
@@ -252,7 +269,7 @@
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
                                     </svg>
-                                    <span>M6 · فاکتۆر و POS</span>
+                                    <span>فاکتۆر و POS</span>
                                 </span>
                             </div>
                         </nav>

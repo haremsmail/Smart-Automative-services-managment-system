@@ -17,10 +17,12 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   final tokens = TokenStorage();
+  //auayan waku balgay chuna zhurauary kryaryar
   final api = ApiService(ApiClient(tokens));
   final session = Session(tokens, api)..restore();
 
   runApp(MultiProvider(
+    //auayn bo auaya haman seesion app bakar bene
     providers: [
       Provider.value(value: api),
       ChangeNotifierProvider.value(value: session),

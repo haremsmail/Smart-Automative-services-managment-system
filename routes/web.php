@@ -9,6 +9,13 @@ use App\Livewire\Booking\Manage as BookingManage;
 use App\Livewire\RepairRequests\Index as RepairRequestsIndex;
 use App\Livewire\RepairRequests\Show as RepairRequestShow;
 use App\Livewire\RepairRequests\MyJobs as RepairRequestMyJobs;
+use App\Http\Controllers\InspectionMediaController;
+use App\Livewire\Estimates\Index as EstimatesIndex;
+use App\Livewire\Estimates\PublicApproval;
+use App\Livewire\Estimates\Show as EstimateShow;
+use App\Livewire\Inspections\Index as InspectionsIndex;
+use App\Livewire\Inspections\PublicReport;
+use App\Livewire\Inspections\Show as InspectionShow;
 use App\Livewire\Scheduling\Bays as ServiceBays;
 use App\Livewire\Scheduling\Services as ServicesCatalog;
 use App\Livewire\Scheduling\Technicians as TechniciansSchedule;
@@ -40,6 +47,11 @@ Route::get('/', function () {
 // نۆرەی ئۆنلاینی کڕیار (گشتی، بەبێ چوونەژوورەوە)
 Route::get('/book', BookingCreate::class)->name('booking.create');
 Route::get('/book/{token}', BookingManage::class)->name('booking.manage')->where('token', '[A-Za-z0-9]{40}');
+
+// 📄 M4: ڕاپۆرتی تەندروستی ئۆتۆمبێل + ✅ M5: پەسەندکردنی کڕیار (گشتی، بە لینکی تایبەت)
+Route::get('/r/{token}', PublicReport::class)->name('report.show')->where('token', '[A-Za-z0-9]{40}');
+Route::get('/r/{token}/media/{media}', [InspectionMediaController::class, 'public'])->name('report.media')->where('token', '[A-Za-z0-9]{40}');
+Route::get('/a/{token}', PublicApproval::class)->name('approval.show')->where('token', '[A-Za-z0-9]{40}');
 
 // پەڕەی چوونەژوورەوە (Livewire)
 Route::middleware('guest')->group(function () {
@@ -93,7 +105,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/technicians', TechniciansSchedule::class)->name('technicians.index')->middleware('can:technicians.manage');
 
     // 🚨 داواکاری چاککردنەوە (لە ئەپی کڕیارەوە دێت)
+    // M4 🔍 پشکنینی دیجیتاڵی
+    Route::get('/inspections', InspectionsIndex::class)->name('inspections.index')->middleware('can:inspections.view');
+    Route::get('/inspections/media/{media}', [InspectionMediaController::class, 'staff'])->name('inspections.media')->middleware('can:inspections.view');
+    Route::get('/inspections/{inspection}', InspectionShow::class)->name('inspections.show')->middleware('can:inspections.view');
+    // M5 💬 خەمڵاندن و پەسەندکردن
+    Route::get('/estimates', EstimatesIndex::class)->name('estimates.index')->middleware('can:estimates.view');
+    Route::get('/estimates/{estimate}', EstimateShow::class)->name('estimates.show')->middleware('can:estimates.view');
+
+    Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');
     Route::get('/repair-requests/{repairRequest}', RepairRequestShow::class)->name('repair-requests.show')->middleware('can:repair_requests.view');
-    Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
 });

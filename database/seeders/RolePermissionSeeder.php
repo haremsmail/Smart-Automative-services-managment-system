@@ -33,8 +33,13 @@ class RolePermissionSeeder extends Seeder
                 'vehicles.view', 'vehicles.create', 'vehicles.update', 'vehicles.transfer',
                 'appointments.view', 'appointments.manage',
                 'repair_requests.view', 'repair_requests.manage',
+                'inspections.view', 'inspections.perform', 'inspections.send',
+                'estimates.view', 'estimates.manage',
             ]],
-            'technician' => ['display_name' => 'وەستا', 'permissions' => ['vehicles.view', 'appointments.view', 'repair_requests.view']],
+            'technician' => ['display_name' => 'وەستا', 'permissions' => [
+                'vehicles.view', 'appointments.view', 'repair_requests.view',
+                'inspections.view', 'inspections.perform',
+            ]],
             'cashier' => ['display_name' => 'کاشێر', 'permissions' => [
                 'payments.create', 'pos.open_session',
                 'customers.view', 'vehicles.view', 'appointments.view',

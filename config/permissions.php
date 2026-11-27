@@ -48,6 +48,15 @@ return [
             'bays.manage' => 'بەڕێوەبردنی شوێنەکانی کار',
             'technicians.manage' => 'شارەزایی، شەفت و مۆڵەتی وەستاکان',
         ],
+        'inspections' => [
+            'inspections.view' => 'بینینی پشکنین و ڕاپۆرتی تەندروستی ئۆتۆمبێل',
+            'inspections.perform' => 'ئەنجامدانی پشکنین (Checklist، وێنە، AI)',
+            'inspections.send' => 'ناردنی ڕاپۆرتی پشکنین بۆ کڕیار',
+        ],
+        'estimates' => [
+            'estimates.view' => 'بینینی خەمڵاندنی تێچوو',
+            'estimates.manage' => 'نووسینی خەمڵاندن و ناردنی داوای پەسەندکردن',
+        ],
         'payments' => [
             'payments.create' => 'زیادکردنی پارەدان',
         ],
