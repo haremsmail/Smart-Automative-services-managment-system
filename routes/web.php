@@ -8,6 +8,7 @@ use App\Livewire\Booking\Create as BookingCreate;
 use App\Livewire\Booking\Manage as BookingManage;
 use App\Livewire\RepairRequests\Index as RepairRequestsIndex;
 use App\Livewire\RepairRequests\Show as RepairRequestShow;
+use App\Livewire\RepairRequests\MyJobs as RepairRequestMyJobs;
 use App\Livewire\Scheduling\Bays as ServiceBays;
 use App\Livewire\Scheduling\Services as ServicesCatalog;
 use App\Livewire\Scheduling\Technicians as TechniciansSchedule;
@@ -94,4 +95,5 @@ Route::middleware('auth')->group(function () {
     // 🚨 داواکاری چاککردنەوە (لە ئەپی کڕیارەوە دێت)
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');
     Route::get('/repair-requests/{repairRequest}', RepairRequestShow::class)->name('repair-requests.show')->middleware('can:repair_requests.view');
+    Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
 });

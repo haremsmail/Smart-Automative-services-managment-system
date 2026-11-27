@@ -34,6 +34,15 @@ class RepairRequestResource extends JsonResource
             'technician' => $techVisible && $this->relationLoaded('technician') && $this->technician
                 ? ['name' => $this->technician->name, 'phone' => $this->technician->phone]
                 : null,
+            // 📡 شوێنی ڕاستەوخۆی وەستا: تەنها کاتێک لە ڕێگادایە یان گەیشتووە (پاش ئەوە شاراوەیە)
+            'technician_location' => $this->isTracking() && $this->hasTechnicianLocation()
+                ? [
+                    'latitude' => $this->technician_latitude,
+                    'longitude' => $this->technician_longitude,
+                    'distance_km' => $this->technicianDistanceKm(),
+                    'updated_at' => $this->technician_location_at?->toIso8601String(),
+                ]
+                : null,
             'resolution_notes' => $this->resolution_notes,
             'cancel_reason' => $this->cancel_reason,
             'can_cancel' => in_array($this->status, ['pending', 'accepted'], true),

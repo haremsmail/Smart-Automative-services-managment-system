@@ -26,5 +26,5 @@ class AppConfig {
   static const Duration requestTimeout = Duration(seconds: 20);
 
   /// هەر چەند چرکە جارێک دۆخی داواکاری چاککردنەوە نوێ دەکرێتەوە
-  static const Duration trackingRefresh = Duration(seconds: 15);
+  static const Duration trackingRefresh = Duration(seconds: 10); // 📡 بۆ بینینی جووڵەی وەستا
 }

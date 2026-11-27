@@ -109,9 +109,46 @@ class RepairRequestService
         ], ['technician' => $chosen['user']->name, 'score' => $chosen['score']]);
     }
 
+    /** وەستا گەیشت. ڕاوێژکار یان خودی ئەو وەستایەی نێردراوە دەتوانێت دایبنێت. */
     public function markArrived(User $actor, RepairRequest $request): void
     {
-        $this->move($actor, $request, 'arrived', ['arrived_at' => now()]);
+        $this->move($actor, $request, 'arrived', ['arrived_at' => now()], allowAssignedTechnician: true);
+    }
+
+    // ------------------------------------------------------------------ 📡 شوێنی ڕاستەوخۆی وەستا
+
+    /**
+     * تەلەفۆنی وەستا هەر چەند چرکەیەک شوێنی خۆی دەنێرێت.
+     * تەنها ئەو وەستایەی نێردراوە، و تەنها کاتێک لە ڕێگادایە یان گەیشتووە.
+     * (لە Audit تۆمار ناکرێت، چونکە هەر ١٠ چرکە جارێک دێت.)
+     */
+    public function updateTechnicianLocation(User $actor, RepairRequest $request, float $lat, float $lng): void
+    {
+        if ($request->technician_id !== $actor->id) {
+            throw new AuthorizationException('تەنها ئەو وەستایەی نێردراوە دەتوانێت شوێنی خۆی بنێرێت.');
+        }
+        if (! $request->isTracking()) {
+            throw new DomainException('ئەم داواکارییە ئێستا بەدواداچوونی شوێنی نییە.');
+        }
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            throw new DomainException('شوێنی GPS هەڵەیە.');
+        }
+
+        $request->forceFill([
+            'technician_latitude' => $lat,
+            'technician_longitude' => $lng,
+            'technician_location_at' => now(),
+        ])->save();
+    }
+
+    /** کارە کراوەکانی وەستا (ئەوانەی بۆی نێردراون و هێشتا تەواو نەبوون) */
+    public function activeJobsFor(User $technician): Collection
+    {
+        return RepairRequest::with(['customer', 'vehicle', 'branch'])
+            ->where('technician_id', $technician->id)
+            ->whereIn('status', RepairRequest::TRACKING)
+            ->orderBy('dispatched_at')
+            ->get();
     }
 
     /** کۆتایی: resolved (لە شوێنی خۆی چاککرا) یان towed (ڕاکێشرا بۆ گەراج) */
@@ -161,9 +198,12 @@ class RepairRequestService
 
     // ------------------------------------------------------------------
 
-    private function move(User $actor, RepairRequest $request, string $status, array $changes = [], array $extra = []): void
+    private function move(User $actor, RepairRequest $request, string $status, array $changes = [], array $extra = [], bool $allowAssignedTechnician = false): void
     {
-        $this->authorize($actor);
+        $isAssignedTechnician = $allowAssignedTechnician && $request->technician_id !== null && $request->technician_id === $actor->id;
+        if (! $isAssignedTechnician) {
+            $this->authorize($actor);
+        }
 
         if (! $request->canMoveTo($status)) {
             throw new DomainException('ناتوانرێت لە «'.$request->statusLabel().'» بگۆڕدرێت بۆ «'.RepairRequest::STATUSES[$status].'».');

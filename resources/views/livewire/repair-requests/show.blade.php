@@ -47,6 +47,22 @@
                 </div>
             </div>
 
+            {{-- 📡 شوێنی ڕاستەوخۆی وەستا --}}
+            @if ($r->isTracking())
+                <div class="{{ $card }} flex flex-wrap items-center justify-between gap-3 text-sm">
+                    @if ($r->hasTechnicianLocation())
+                        <div>
+                            <div class="font-bold">📡 {{ $r->technician?->name }}: <span class="text-violet-600">{{ number_format($r->technicianDistanceKm(), 1) }} کم</span> دوورە لە کڕیار</div>
+                            <div class="text-xs text-slate-500">دوایین نوێکردنەوە: {{ $r->technician_location_at?->diffForHumans() }}</div>
+                        </div>
+                        <a href="https://www.google.com/maps?q={{ $r->technician_latitude }},{{ $r->technician_longitude }}" target="_blank" rel="noopener"
+                           class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white">شوێنی وەستا ↗</a>
+                    @else
+                        <div class="text-xs text-slate-500">📡 هێشتا شوێنی وەستا نەگەیشتووە. وەستا دەبێت پەڕەی <b>«🧰 کاری من»</b> لەسەر تەلەفۆنەکەی بکاتەوە.</div>
+                    @endif
+                </div>
+            @endif
+
             {{-- Customer & vehicle --}}
             <div class="{{ $card }} grid gap-4 sm:grid-cols-2">
                 <div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Geo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +51,7 @@ class RepairRequest extends Model
 
     protected $fillable = [
         'reference', 'customer_id', 'vehicle_id', 'branch_id', 'technician_id',
+        'technician_latitude', 'technician_longitude', 'technician_location_at',
         'issue_type', 'description', 'latitude', 'longitude', 'location_note', 'distance_km',
         'status', 'cancel_reason', 'resolution_notes',
         'accepted_at', 'dispatched_at', 'arrived_at', 'closed_at', 'handled_by',
@@ -61,6 +63,9 @@ class RepairRequest extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'distance_km' => 'float',
+            'technician_latitude' => 'float',
+            'technician_longitude' => 'float',
+            'technician_location_at' => 'datetime',
             'accepted_at' => 'datetime',
             'dispatched_at' => 'datetime',
             'arrived_at' => 'datetime',
@@ -101,6 +106,35 @@ class RepairRequest extends Model
     public function mapUrl(): string
     {
         return "https://www.google.com/maps?q={$this->latitude},{$this->longitude}";
+    }
+
+    /** 📡 دۆخەکانی کە شوێنی وەستا تێیدا دەبینرێت و دەنێردرێت */
+    public const TRACKING = ['dispatched', 'arrived'];
+
+    public function isTracking(): bool
+    {
+        return in_array($this->status, self::TRACKING, true);
+    }
+
+    public function hasTechnicianLocation(): bool
+    {
+        return $this->technician_latitude !== null && $this->technician_longitude !== null;
+    }
+
+    /** دووری وەستا لە ئۆتۆمبێلی کڕیار (کم) */
+    public function technicianDistanceKm(): ?float
+    {
+        if (! $this->hasTechnicianLocation()) {
+            return null;
+        }
+
+        return Geo::distanceKm($this->technician_latitude, $this->technician_longitude, $this->latitude, $this->longitude);
+    }
+
+    /** ڕێنمایی Google Maps بۆ وەستا: لە شوێنی خۆیەوە بۆ لای کڕیار */
+    public function navigationUrl(): string
+    {
+        return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}&travelmode=driving";
     }
 
     public function customer(): BelongsTo

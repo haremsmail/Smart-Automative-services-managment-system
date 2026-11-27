@@ -182,6 +182,10 @@ class RepairRequest {
   final double? distanceKm;
   final String? technicianName;
   final String? technicianPhone;
+  /// 📡 شوێنی ڕاستەوخۆی وەستا (تەنها کاتێک لە ڕێگادایە یان گەیشتووە)
+  final GeoPoint? technicianLocation;
+  final double? technicianDistanceKm;
+  final DateTime? technicianLocationAt;
   final String? resolutionNotes;
   final String? cancelReason;
   final bool canCancel;
@@ -207,6 +211,9 @@ class RepairRequest {
         distanceKm = _d(j['distance_km']),
         technicianName = j['technician']?['name'],
         technicianPhone = j['technician']?['phone'],
+        technicianLocation = GeoPoint.fromJson(j['technician_location']),
+        technicianDistanceKm = _d(j['technician_location']?['distance_km']),
+        technicianLocationAt = _t(j['technician_location']?['updated_at']),
         resolutionNotes = j['resolution_notes'],
         cancelReason = j['cancel_reason'],
         canCancel = j['can_cancel'] ?? false,

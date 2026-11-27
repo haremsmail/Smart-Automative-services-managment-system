@@ -9,6 +9,9 @@ import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../data/api_service.dart';
 import '../../models/models.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../widgets/live_tracking_map.dart';
 import '../../widgets/location_map.dart';
 import '../../widgets/ui.dart';
 
@@ -140,8 +143,33 @@ class _RepairTrackingScreenState extends State<RepairTrackingScreen> {
                 ],
                 const SizedBox(height: 14),
 
-                // 📍 شوێن
-                LocationMap(latitude: r.location.latitude, longitude: r.location.longitude, height: 180),
+                // 📡 وەستا لە ڕێگادایە ← نەخشەی ڕاستەوخۆ (🚗 تۆ + 👨‍🔧 وەستا)
+                if (r.technicianLocation != null) ...[
+                  LiveTrackingMap(
+                    customer: LatLng(r.location.latitude, r.location.longitude),
+                    technician: LatLng(r.technicianLocation!.latitude, r.technicianLocation!.longitude),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    color: const Color(0xFF7C3AED).withValues(alpha: .08),
+                    child: ListTile(
+                      leading: const Text('📡', style: TextStyle(fontSize: 26)),
+                      title: Text(
+                        r.status == 'arrived' ? 'وەستا گەیشتە لات ✅' : 'وەستا ${r.technicianDistanceKm?.toStringAsFixed(1) ?? '?'} کم لێتەوە دوورە',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      subtitle: Text(r.technicianLocationAt == null ? 'شوێنی ڕاستەوخۆ' : 'دوایین نوێکردنەوە: ${kuDateTime(r.technicianLocationAt)}'),
+                    ),
+                  ),
+                ] else ...[
+                  // 📍 تەنها شوێنی ئۆتۆمبێل
+                  LocationMap(latitude: r.location.latitude, longitude: r.location.longitude, height: 180),
+                  if (r.status == 'dispatched')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('📡 چاوەڕێی شوێنی وەستا...', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.outline)),
+                    ),
+                ],
                 const SizedBox(height: 10),
                 Card(
                   child: Column(children: [
