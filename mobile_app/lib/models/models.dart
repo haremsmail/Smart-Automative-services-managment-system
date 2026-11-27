@@ -280,6 +280,8 @@ class InspectionReport {
   final int? healthScore;
   final int good, fair, poor;
   final DateTime? sentAt;
+  /// 🔔 کڕیار هێشتا نەیبینیوە
+  final bool isNew;
   // تەنها لە وردەکاریدا
   final String? summary;
   final String? inspector;
@@ -296,6 +298,7 @@ class InspectionReport {
         fair = j['counts']?['fair'] ?? 0,
         poor = j['counts']?['poor'] ?? 0,
         sentAt = _t(j['sent_at']),
+        isNew = j['is_new'] ?? false,
         summary = j['summary'],
         inspector = j['inspector'],
         reportUrl = j['report_url'],

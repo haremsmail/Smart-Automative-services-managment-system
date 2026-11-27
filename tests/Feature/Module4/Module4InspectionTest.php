@@ -178,6 +178,44 @@ class Module4InspectionTest extends TestCase
         $this->get('/r/'.str_repeat('x', 40))->assertNotFound();
     }
 
+    /** 📤 دوو ڕێگای ناردن: 📱 ئەپ و 💬 WhatsApp */
+    public function test_report_sent_to_app_or_whatsapp_and_shows_as_new_in_app(): void
+    {
+        $tech = $this->staff('technician', 'tech@t.test');
+        $advisor = $this->staff('advisor', 'adv@t.test');
+        $inspection = $this->inspect($tech);
+        app(InspectionService::class)->complete($tech, $inspection);
+
+        // کڕیار ئەپی نییە ← ئاگاداری بۆ ڕاوێژکار
+        $this->actingAs($advisor);
+        Livewire::test(InspectionShow::class, ['inspection' => $inspection])->assertSee('هێشتا ئەپی دانەبەزاندووە');
+
+        // 💬 WhatsApp: نامەی ئامادە بە ژمارەی نێودەوڵەتی
+        Livewire::test(InspectionShow::class, ['inspection' => $inspection])
+            ->call('send', 'whatsapp')
+            ->assertDispatched('open-link', fn ($name, $p) => str_starts_with($p['url'], 'https://wa.me/9647501234567?text=') && str_contains(urldecode($p['url']), '/r/'));
+        $this->assertSame('queued', CustomerNotification::where('channel', 'whatsapp')->value('status'));
+
+        // 📱 کڕیار ئەپەکە دادەبەزێنێت و بە هەمان ژمارە تۆمار دەبێت ← هەمان کڕیار
+        auth()->logout();
+        $this->postJson('/api/v1/register', [
+            'full_name' => 'سۆران', 'phone' => '07501234567', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'device_name' => 'test', 'plate_number' => '22 A 12345',
+        ])->assertCreated();
+        $customerUser = User::where('phone', '07501234567')->firstOrFail();
+        $this->assertSame($this->vehicle->customer_id, $customerUser->customer->id);
+
+        // 📱 ناردن بۆ ئەپ ← لە ئەپدا «نوێ»
+        $this->actingAs($advisor);
+        Livewire::test(InspectionShow::class, ['inspection' => $inspection])->assertSee('ئەپی AutoMasterی هەیە')->call('send', 'app');
+        \Laravel\Sanctum\Sanctum::actingAs($customerUser);
+        $this->getJson('/api/v1/inspections')->assertOk()->assertJsonPath('data.0.is_new', true);
+
+        // کڕیار دەیکاتەوە ← چیتر نوێ نییە
+        $this->getJson("/api/v1/inspections/{$inspection->id}")->assertOk();
+        $this->getJson('/api/v1/inspections')->assertJsonPath('data.0.is_new', false);
+    }
+
     public function test_cashier_cannot_access_inspections(): void
     {
         $this->actingAs($this->staff('cashier', 'cash@t.test'));

@@ -157,10 +157,18 @@ class InspectionService
         return $items->isEmpty() ? 0 : (int) round($items->avg(fn ($c) => $weights[$c]));
     }
 
-    /** 📤 ڕاپۆرتی تەندروستی دەنێرێت ← لینکی تایبەت + ئاگاداری لە ئەپ */
-    public function send(User $actor, Inspection $inspection): string
+    /**
+     * 📤 ڕاپۆرتی تەندروستی دەنێرێت بۆ کڕیار. $channel:
+     *   app      ← لە ئەپی کڕیاردا وەک «ڕاپۆرتی نوێ» دەردەکەوێت
+     *   whatsapp ← هەمان شت + نامەی WhatsApp ئامادە دەکرێت (ڕاوێژکار Send دادەگرێت)
+     * ⬅️ لینکی ڕاپۆرت
+     */
+    public function send(User $actor, Inspection $inspection, string $channel = 'app'): string
     {
         $this->authorize($actor, 'inspections.send');
+        if (! in_array($channel, ['app', 'whatsapp'], true)) {
+            throw new DomainException('ڕێگای ناردن نەناسراوە.');
+        }
         if ($inspection->status === 'in_progress') {
             throw new DomainException('سەرەتا پشکنینەکە تەواو بکە.');
         }
@@ -169,6 +177,7 @@ class InspectionService
             'status' => 'sent',
             'public_token' => $inspection->public_token ?? Str::random(40),
             'sent_at' => now(),
+            'viewed_at' => null, // 🔔 لە ئەپدا دووبارە وەک «نوێ» دەردەکەوێت
         ])->save();
 
         $url = route('report.show', $inspection->public_token);
@@ -176,16 +185,34 @@ class InspectionService
         CustomerNotification::create([
             'customer_id' => $inspection->customer_id,
             'user_id' => $actor->id,
-            'channel' => 'system',
+            'channel' => $channel === 'app' ? 'system' : 'whatsapp',
             'title' => 'ڕاپۆرتی تەندروستی ئۆتۆمبێلەکەت ئامادەیە 🔍',
             'body' => "{$inspection->vehicle?->plate_number}: نمرەی تەندروستی {$inspection->health_score}/100. {$url}",
-            'status' => 'sent',
-            'sent_at' => now(),
+            // WhatsApp: ڕاوێژکار خۆی Send دادەگرێت ← تا ئەو کاتە «queued»
+            'status' => $channel === 'app' ? 'sent' : 'queued',
+            'sent_at' => $channel === 'app' ? now() : null,
         ]);
 
-        $this->audit->record($actor, 'inspection.sent', $inspection);
+        $this->audit->record($actor, 'inspection.sent', $inspection, [], ['via' => $channel]);
 
         return $url;
+    }
+
+    /** لینکی WhatsApp بە نامەی ئامادە (wa.me). null ئەگەر کڕیار ژمارەی نەبێت. */
+    public function whatsappLink(Inspection $inspection, string $url): ?string
+    {
+        $customer = $inspection->customer;
+        $phone = EstimateService::internationalPhone($customer?->whatsapp ?: $customer?->phone);
+        if (! $phone) {
+            return null;
+        }
+
+        $text = "سڵاو {$customer->full_name} 👋\n"
+            ."گەراجی AutoMaster: ئۆتۆمبێلەکەت ({$inspection->vehicle?->plate_number}) پشکنرا.\n"
+            ."🔍 نمرەی تەندروستی: {$inspection->health_score}/100\n"
+            ."ڕاپۆرتی تەواو و وێنەکان:\n{$url}";
+
+        return "https://wa.me/{$phone}?text=".rawurlencode($text);
     }
 
     public function markViewed(Inspection $inspection): void

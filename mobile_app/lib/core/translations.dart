@@ -278,6 +278,9 @@ const Map<String, Map<String, String>> translations = {
   '🔍 ڕاپۆرتی پشکنین': {'ar': '🔍 تقارير الفحص', 'en': '🔍 Inspection reports'},
   'گەراج چاوەڕێی پەسەندکردنی تۆیە': {'ar': 'الكراج بانتظار موافقتك', 'en': 'The garage is waiting for your approval'},
 
+  'نوێ': {'ar': 'جديد', 'en': 'New'},
+  'ڕاپۆرتی پشکنین ئامادەیە': {'ar': 'تقرير الفحص جاهز', 'en': 'Inspection report ready'},
+
   // ------------------------------------------------------------ 🚗 ئۆتۆمبێل
   'ئۆتۆمبێلی نوێ': {'ar': 'سيارة جديدة', 'en': 'New car'},
   'هێشتا ئۆتۆمبێلت نییە': {'ar': 'ليس لديك سيارة بعد', 'en': "You don't have a car yet"},

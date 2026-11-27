@@ -125,11 +125,21 @@ class Show extends Component
         $this->run(fn () => $s->complete($this->me(), $this->inspection(), $this->summary ?: null), 'پشکنین تەواو بوو ✅');
     }
 
-    public function send(InspectionService $s): void
+    /** 📤 ناردنی ڕاپۆرت: 'app' ← ئەپی کڕیار · 'whatsapp' ← ئەپ + WhatsApp */
+    public function send(InspectionService $s, string $channel = 'app'): void
     {
-        $this->run(function () use ($s) {
-            $this->reportUrl = $s->send($this->me(), $this->inspection());
-        }, 'ڕاپۆرت نێردرا بۆ کڕیار 📤');
+        $this->run(function () use ($s, $channel) {
+            $inspection = $this->inspection();
+            $this->reportUrl = $s->send($this->me(), $inspection, $channel);
+
+            if ($channel === 'whatsapp') {
+                $link = $s->whatsappLink($inspection->fresh('customer', 'vehicle'), $this->reportUrl);
+                if (! $link) {
+                    throw new DomainException('ئەم کڕیارە ژمارەی تەلەفۆنی نییە.');
+                }
+                $this->dispatch('open-link', url: $link); // WhatsApp لە تابێکی نوێ
+            }
+        }, $channel === 'app' ? '📱 نێردرا بۆ ئەپی کڕیار' : '💬 WhatsApp ئامادەیە: Send دابگرە');
     }
 
     public function createEstimate(EstimateService $s)
@@ -154,9 +164,9 @@ class Show extends Component
             'groups' => $inspection->items->groupBy('category'),
             'counts' => $inspection->counts(),
             'aiReady' => $ai->isConfigured(),
-            'whatsapp' => $this->reportUrl && $inspection->customer
-                ? 'https://wa.me/'.EstimateService::internationalPhone($inspection->customer->whatsapp ?: $inspection->customer->phone).'?text='.rawurlencode("سڵاو {$inspection->customer->full_name} 👋\nڕاپۆرتی تەندروستی ئۆتۆمبێلەکەت ({$inspection->vehicle?->plate_number}) ئامادەیە:\n{$this->reportUrl}")
-                : null,
+            'whatsapp' => $this->reportUrl ? app(InspectionService::class)->whatsappLink($inspection, $this->reportUrl) : null,
+            // 📱 کڕیار ئەپی هەیە؟ (هەژماری ئەپ = user_id)
+            'hasApp' => $inspection->customer?->user_id !== null,
         ])->title($inspection->reference ?? 'پشکنین');
     }
 }

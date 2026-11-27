@@ -12,6 +12,7 @@ import '../repair/new_repair_request_screen.dart';
 import '../repair/repair_requests_screen.dart';
 import '../repair/repair_tracking_screen.dart';
 import '../reports/estimate_screen.dart';
+import '../reports/inspection_report_screen.dart';
 import '../reports/reports_screen.dart';
 
 /// 🏠 شاشەی سەرەکی: دوگمەی گەورەی 🚨، داواکارییە کراوەکان، نۆرەی داهاتوو
@@ -24,7 +25,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>)> _future;
+  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>)> _future;
 
   @override
   void initState() {
@@ -32,10 +33,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _future = _load();
   }
 
-  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>)> _load() async {
+  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>)> _load() async {
     final api = context.read<ApiService>();
-    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates()]);
-    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>);
+    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates(), api.inspections()]);
+    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>, results[3] as List<InspectionReport>);
   }
 
   Future<void> _refresh() async {
@@ -80,14 +81,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (snap.connectionState != ConnectionState.done) return Padding(padding: EdgeInsets.all(32), child: LoadingView());
                 if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
 
-                final (requests, appointments, estimates) = snap.data!;
+                final (requests, appointments, estimates, reports) = snap.data!;
                 final waiting = estimates.where((e) => e.awaitingDecision).toList();
+                final newReports = reports.where((r) => r.isNew).toList();
                 final open = requests.where((r) => r.isOpen).toList();
                 final upcoming = appointments.where((a) => a.isActive).toList()
                   ..sort((a, b) => (a.scheduledAt ?? DateTime(0)).compareTo(b.scheduledAt ?? DateTime(0)));
 
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   // 💬 M5: گەراج چاوەڕێی پەسەندکردنی کڕیارە
+                  // 🔍 M4: ڕاپۆرتی نوێی پشکنین (هێشتا نەبینراوە)
+                  for (final r in newReports) ...[NewReportCard(report: r, onTap: () => _open(InspectionReportScreen(inspectionId: r.id))), const SizedBox(height: 10)],
+                  if (newReports.isNotEmpty && waiting.isEmpty) const SizedBox(height: 14),
                   if (waiting.isNotEmpty) ...[
                     for (final e in waiting) ...[EstimateCard(estimate: e, onTap: () => _open(EstimateScreen(estimateId: e.id))), SizedBox(height: 10)],
                     SizedBox(height: 14),

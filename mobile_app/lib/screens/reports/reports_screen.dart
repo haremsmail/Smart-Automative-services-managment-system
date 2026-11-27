@@ -77,7 +77,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           backgroundColor: AppTheme.primary.withValues(alpha: .12),
                           child: Text('${r.healthScore ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w900, color: AppTheme.primary)),
                         ),
-                        title: Text('${r.vehiclePlate ?? ''} · ${r.reference}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        title: Row(children: [
+                          Flexible(child: Text('${r.vehiclePlate ?? ''} · ${r.reference}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                          if (r.isNew) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              decoration: BoxDecoration(color: AppTheme.primary, borderRadius: BorderRadius.circular(8)),
+                              child: Text(tr('نوێ'), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                            ),
+                          ],
+                        ]),
                         subtitle: Text('🟢 ${r.good}  🟡 ${r.fair}  🔴 ${r.poor} · ${kuDate(r.sentAt)}'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _open(InspectionReportScreen(inspectionId: r.id)),
@@ -110,6 +120,58 @@ class EstimateCard extends StatelessWidget {
         subtitle: Text('${estimate.vehiclePlate ?? ''} · ${money(estimate.grandTotal)} · ${tr('{count} کار', {'count': estimate.lines.length})}'),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// 🔔 کارتی «ڕاپۆرتی نوێی پشکنین» لە سەرەکی (تا کڕیار دەیکاتەوە)
+class NewReportCard extends StatelessWidget {
+  final InspectionReport report;
+  final VoidCallback onTap;
+  const NewReportCard({super.key, required this.report, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final score = report.healthScore ?? 0;
+
+    return Material(
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.all(18),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0xFF1D4ED8), Color(0xFF7C3AED)], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+          ),
+          child: Row(children: [
+            Container(
+              width: 58,
+              height: 58,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), shape: BoxShape.circle),
+              child: Text('$score', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                    child: Text(tr('نوێ'), style: const TextStyle(color: Color(0xFF1D4ED8), fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(tr('ڕاپۆرتی پشکنین ئامادەیە'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+                ]),
+                const SizedBox(height: 4),
+                Text('🚗 ${report.vehiclePlate ?? ''} · 🟢 ${report.good}  🟡 ${report.fair}  🔴 ${report.poor}', style: TextStyle(color: Colors.white.withValues(alpha: .9), fontSize: 13)),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.white, size: 28),
+          ]),
+        ),
       ),
     );
   }

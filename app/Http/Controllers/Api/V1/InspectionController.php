@@ -72,6 +72,7 @@ class InspectionController extends Controller
             'vehicle' => ['id' => $i->vehicle?->id, 'plate_number' => $i->vehicle?->plate_number, 'title' => $i->vehicle?->title()],
             'health_score' => $i->health_score,
             'counts' => $i->counts(),
+            'is_new' => $i->viewed_at === null, // 🔔 کڕیار هێشتا نەیبینیوە
             'sent_at' => $i->sent_at?->toIso8601String(),
         ];
     }
