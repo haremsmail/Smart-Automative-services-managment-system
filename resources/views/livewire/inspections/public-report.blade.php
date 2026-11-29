@@ -27,36 +27,42 @@
         </a>
     @endif
 
-    @if ($attention->isNotEmpty())
-        <div class="{{ $card }} space-y-3">
-            <h2 class="font-bold">{{ __('⚠️ ئەو شتانەی پێویستیان بە سەرنجە') }}</h2>
-            @foreach ($attention as $item)
-                <div class="space-y-2 rounded-2xl p-3 {{ $row[$item->condition] ?? '' }}">
-                    <div class="flex justify-between gap-2">
-                        <b>{{ $item->emoji() }} {{ $item->name }}</b>
-                        <span class="text-xs">{{ $item->conditionLabel() }}</span>
-                    </div>
-                    @if ($item->notes) <div class="text-sm">💬 {{ $item->notes }}</div> @endif
-                    @if ($item->media->isNotEmpty())
-                        <div class="grid grid-cols-2 gap-2">
-                            @foreach ($item->media as $m)
-                                <div class="overflow-hidden rounded-xl bg-black/5">
-                                    @if ($m->isVideo())
-                                        <video src="{{ route('report.media', [$i->public_token, $m]) }}" controls class="h-40 w-full bg-black object-contain"></video>
-                                    @else
-                                        <img src="{{ route('report.media', [$i->public_token, $m]) }}" alt="{{ $item->name }}" class="h-40 w-full object-cover">
-                                    @endif
-                                    @if ($m->ai_status === 'done' && ! empty($m->ai_result['summary']))
-                                        <div class="p-2 text-[11px]">🤖 {{ $m->ai_result['summary'] }}</div>
-                                    @endif
-                                </div>
-                            @endforeach
+    {{-- ⚠️ خاڵە 🟡🔴 ـەکان + 📸 خاڵە 🟢 ـەکان کە وێنەیان هەیە --}}
+    @foreach ([['title' => __('⚠️ ئەو شتانەی پێویستیان بە سەرنجە'), 'items' => $attention], ['title' => __('📸 وێنە و ڤیدیۆکانی تر'), 'items' => $withMedia]] as $section)
+        @if ($section['items']->isNotEmpty())
+            <div class="{{ $card }} space-y-3">
+                <h2 class="font-bold">{{ $section['title'] }}</h2>
+                @foreach ($section['items'] as $item)
+                    <div class="space-y-2 rounded-2xl p-3 {{ $row[$item->condition] ?? 'bg-emerald-50 dark:bg-emerald-950/30' }}">
+                        <div class="flex justify-between gap-2">
+                            <b>{{ $item->emoji() }} {{ $item->name }}</b>
+                            <span class="text-xs">{{ $item->conditionLabel() }}</span>
                         </div>
-                    @endif
-                </div>
-            @endforeach
-        </div>
-    @endif
+                        @if ($item->notes) <div class="text-sm">💬 {{ $item->notes }}</div> @endif
+                        @if ($item->media->isNotEmpty())
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach ($item->media as $m)
+                                    <div class="overflow-hidden rounded-xl bg-black/5">
+                                        @if ($m->isVideo())
+                                            <video src="{{ route('report.media', [$i->public_token, $m]) }}" controls class="h-40 w-full bg-black object-contain"></video>
+                                        @else
+                                            {{-- 🔍 کلیک ← وێنەی گەورە --}}
+                                            <a href="{{ route('report.media', [$i->public_token, $m]) }}" target="_blank" rel="noopener">
+                                                <img src="{{ route('report.media', [$i->public_token, $m]) }}" alt="{{ $item->name }}" loading="lazy" class="h-40 w-full object-cover transition hover:opacity-90">
+                                            </a>
+                                        @endif
+                                        @if ($m->ai_status === 'done' && ! empty($m->ai_result['summary']))
+                                            <div class="p-2 text-[11px]">🤖 {{ $m->ai_result['summary'] }}</div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    @endforeach
 
     <details class="{{ $card }}">
         <summary class="cursor-pointer font-bold">{{ __('📋 هەموو خاڵەکان (') }}{{ $i->items->count() }})</summary>

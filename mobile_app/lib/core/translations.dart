@@ -267,6 +267,7 @@ const Map<String, Map<String, String>> translations = {
   '⚠️ پێویستیان بە سەرنجە': {'ar': '⚠️ تحتاج إلى اهتمام', 'en': '⚠️ Needs attention'},
   '📋 هەموو خاڵەکان ({count})': {'ar': '📋 جميع النقاط ({count})', 'en': '📋 All points ({count})'},
   'پشکنەر: {name}': {'ar': 'الفاحص: {name}', 'en': 'Inspector: {name}'},
+  '📸 وێنە و ڤیدیۆکانی تر': {'ar': '📸 صور وفيديوهات أخرى', 'en': '📸 Other photos and videos'},
   'ڤیدیۆ': {'ar': 'فيديو', 'en': 'Video'},
   'ڕاپۆرت و پەسەندکردن': {'ar': 'التقارير والموافقات', 'en': 'Reports & approvals'},
   'هێشتا هیچ ڕاپۆرتێک نییە': {'ar': 'لا توجد تقارير بعد', 'en': 'No reports yet'},

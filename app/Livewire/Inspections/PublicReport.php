@@ -31,6 +31,8 @@ class PublicReport extends Component
             'i' => $i,
             'counts' => $i->counts(),
             'attention' => $i->items->filter->needsAttention()->sortBy(fn ($x) => $x->condition === 'poor' ? 0 : 1),
+            // 📸 خاڵە 🟢 ـەکان کە وێنەیان هەیە
+            'withMedia' => $i->items->reject->needsAttention()->filter(fn ($x) => $x->media->isNotEmpty()),
             'groups' => $i->items->groupBy('category'),
             'estimate' => $i->estimates()->whereNotNull('public_token')->latest()->first(),
         ]);

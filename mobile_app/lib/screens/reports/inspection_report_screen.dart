@@ -42,6 +42,8 @@ class _InspectionReportScreenState extends State<InspectionReportScreen> {
             final r = snap.data!;
             final score = r.healthScore ?? 0;
             final attention = r.items.where((i) => i.needsAttention).toList()..sort((a, b) => a.condition == 'poor' ? -1 : (b.condition == 'poor' ? 1 : 0));
+            // 📸 خاڵە 🟢 ـەکانیش کە وێنەیان هەیە (پێشتر شاردرابوونەوە)
+            final goodWithMedia = r.items.where((i) => !i.needsAttention && i.media.isNotEmpty).toList();
 
             return ListView(padding: const EdgeInsets.all(20), children: [
               Card(
@@ -75,11 +77,16 @@ class _InspectionReportScreenState extends State<InspectionReportScreen> {
                 SectionTitle(tr('⚠️ پێویستیان بە سەرنجە')),
                 for (final item in attention) ...[_AttentionCard(item: item), const SizedBox(height: 10)],
               ],
+              if (goodWithMedia.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                SectionTitle(tr('📸 وێنە و ڤیدیۆکانی تر')),
+                for (final item in goodWithMedia) ...[_AttentionCard(item: item), const SizedBox(height: 10)],
+              ],
               const SizedBox(height: 8),
               Card(
                 child: ExpansionTile(
                   title: Text(tr('📋 هەموو خاڵەکان ({count})', {'count': r.items.length}), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  children: [for (final i in r.items) ListTile(dense: true, title: Text(i.name), subtitle: i.category == null ? null : Text(i.category!), trailing: Text(i.emoji))],
+                  children: [for (final i in r.items) ListTile(dense: true, title: Text(i.name), subtitle: i.category == null ? null : Text(i.category!), trailing: Row(mainAxisSize: MainAxisSize.min, children: [if (i.media.isNotEmpty) Icon(Icons.photo_camera_outlined, size: 18, color: Theme.of(context).colorScheme.outline), const SizedBox(width: 6), Text(i.emoji)]))],
                 ),
               ),
               if (r.inspector != null)
@@ -111,7 +118,7 @@ class _AttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = item.condition == 'poor' ? AppTheme.danger : AppTheme.warning;
+    final color = switch (item.condition) { 'poor' => AppTheme.danger, 'fair' => AppTheme.warning, _ => AppTheme.success };
 
     return Card(
       color: color.withValues(alpha: .06),
@@ -156,6 +163,8 @@ class _MediaThumb extends StatelessWidget {
                 )
               : Stack(fit: StackFit.expand, children: [
                   Image.network(media.url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0x11000000), child: Icon(Icons.broken_image_outlined))),
+                  // 🔍 کلیک ← وێنەی گەورە (بە دوو پەنجە زووم)
+                  Positioned.fill(child: Material(color: Colors.transparent, child: InkWell(onTap: () => _openPhoto(context, media)))),
                   if (media.aiSummary != null)
                     Positioned(
                       left: 0,
@@ -171,3 +180,28 @@ class _MediaThumb extends StatelessWidget {
         ),
       );
 }
+
+/// 🔍 وێنەی گەورە: بە دوو پەنجە زووم دەکرێت
+void _openPhoto(BuildContext context, InspectionMediaItem media) => Navigator.of(context).push(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+        body: Column(children: [
+          Expanded(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Center(child: Image.network(media.url, fit: BoxFit.contain)),
+            ),
+          ),
+          if (media.aiSummary != null)
+            Container(
+              width: double.infinity,
+              color: Colors.white10,
+              padding: const EdgeInsets.all(14),
+              child: SafeArea(top: false, child: Text('🤖 ${media.aiSummary!}', style: const TextStyle(color: Colors.white))),
+            ),
+        ]),
+      ),
+    ));

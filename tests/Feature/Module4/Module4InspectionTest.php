@@ -216,6 +216,42 @@ class Module4InspectionTest extends TestCase
         $this->getJson('/api/v1/inspections')->assertJsonPath('data.0.is_new', false);
     }
 
+    /** 🐞 وێنەی خاڵێکی 🟢 ـیش دەبێت بگاتە کڕیار (پێشتر شاردرابووەوە) */
+    public function test_photo_on_good_item_reaches_customer(): void
+    {
+        $tech = $this->staff('technician', 'tech@t.test');
+        $advisor = $this->staff('advisor', 'adv@t.test');
+        $s = app(InspectionService::class);
+        $inspection = $this->inspect($tech);
+        $good = $inspection->items->firstWhere('condition', 'good');
+        $media = $s->addMedia($tech, $good, UploadedFile::fake()->image('filter.jpg'));
+        $s->complete($tech, $inspection);
+        $s->send($advisor, $inspection->fresh());
+        $token = $inspection->fresh()->public_token;
+
+        // 📄 لینکی ڕاپۆرت
+        auth()->logout();
+        $this->get(route('report.show', $token))->assertOk()
+            ->assertSee('📸 وێنە و ڤیدیۆکانی تر')
+            ->assertSee(route('report.media', [$token, $media]), false);
+        $this->get(route('report.media', [$token, $media]))->assertOk();
+
+        // 📱 ئەپ: وێنەکە لە API دا هەیە
+        \Laravel\Sanctum\Sanctum::actingAs($this->customerAppUser());
+        $items = collect($this->getJson("/api/v1/inspections/{$inspection->id}")->assertOk()->json('data.items'));
+        $this->assertNotEmpty($items->firstWhere('name', $good->name)['media']);
+    }
+
+    private function customerAppUser(): User
+    {
+        $this->postJson('/api/v1/register', [
+            'full_name' => 'سۆران', 'phone' => '07501234567', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'device_name' => 'test', 'plate_number' => '22 A 12345',
+        ])->assertCreated();
+
+        return User::where('phone', '07501234567')->firstOrFail();
+    }
+
     public function test_cashier_cannot_access_inspections(): void
     {
         $this->actingAs($this->staff('cashier', 'cash@t.test'));
