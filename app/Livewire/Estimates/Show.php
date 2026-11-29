@@ -10,6 +10,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -21,6 +22,8 @@ use Livewire\Component;
 #[Title('خەمڵاندن')]
 class Show extends Component
 {
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+    #[Locked]
     public int $estimateId;
 
     /** @var array<int, array> دێڕەکان بۆ دەستکاریکردن */

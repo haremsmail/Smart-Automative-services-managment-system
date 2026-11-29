@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureCustomer;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [EnsureUserIsActive::class, SetLocale::class]);
         $middleware->api(append: [SetLocale::class]);            // 🌍 ئەپ: Accept-Language
         $middleware->encryptCookies(except: ['locale']);          // کوکی زمان کۆد ناکرێت
+        $middleware->append(SecurityHeaders::class);              // 🛡️ سەرپەڕەی پاراستن بۆ هەموو وەڵامێک
         $middleware->redirectGuestsTo('/login');
 
         // پاسەوانی API: تەنها هەژماری کڕیار

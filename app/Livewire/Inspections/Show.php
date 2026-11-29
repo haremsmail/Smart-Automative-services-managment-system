@@ -13,6 +13,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -26,6 +27,10 @@ use Livewire\WithFileUploads;
 class Show extends Component
 {
     use WithFileUploads;
+
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+
+    #[Locked]
 
     public int $inspectionId;
 

@@ -6,6 +6,7 @@ use App\Models\Estimate;
 use App\Services\EstimateService;
 use DomainException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -17,6 +18,8 @@ use Livewire\Component;
 #[Title('پەسەندکردنی چاککردنەوە')]
 class PublicApproval extends Component
 {
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+    #[Locked]
     public string $token;
 
     /** @var array<int, string> lineId => approved|declined */

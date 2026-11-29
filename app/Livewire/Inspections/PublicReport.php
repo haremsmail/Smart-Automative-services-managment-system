@@ -5,6 +5,7 @@ namespace App\Livewire\Inspections;
 use App\Models\Inspection;
 use App\Services\InspectionService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -13,6 +14,8 @@ use Livewire\Component;
 #[Title('ڕاپۆرتی تەندروستی ئۆتۆمبێل')]
 class PublicReport extends Component
 {
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+    #[Locked]
     public string $token;
 
     public function mount(string $token, InspectionService $service): void

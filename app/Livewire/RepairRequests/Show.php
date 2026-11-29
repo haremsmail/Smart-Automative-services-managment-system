@@ -9,6 +9,7 @@ use App\Services\RepairRequestService;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,6 +20,8 @@ use Livewire\Component;
 #[Title('داواکاری چاککردنەوە')]
 class Show extends Component
 {
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+    #[Locked]
     public int $requestId;
     public string $notes = '';
     public string $reject_reason = '';
