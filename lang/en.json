@@ -245,5 +245,10 @@
     "کۆگادار": "Storekeeper",
     "نێردرا بۆ دابینکەر": "Sent to supplier",
     "بەشێکی گەیشت": "Partially received",
-    "هەمووی گەیشت": "Fully received"
+    "هەمووی گەیشت": "Fully received",
+    "دابینکەر نوێکرایەوە ✅": "Supplier updated ✅",
+    "دەستکاریکردنی دابینکەر": "Edit supplier",
+    "پاشەکەوتکردن": "Save",
+    "پاشگەزبوونەوە": "Cancel",
+    "دەستکاری": "Edit"
 }

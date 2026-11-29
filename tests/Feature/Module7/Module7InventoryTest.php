@@ -164,4 +164,21 @@ class Module7InventoryTest extends TestCase
         $this->get(route('inventory.purchase-orders'))->assertOk();
         $this->get(route('inventory.suppliers'))->assertOk()->assertSee('کۆمپانیای پارچەی هەولێر');
     }
+
+    public function test_supplier_phone_can_be_edited(): void
+    {
+        $this->actingAs($this->keeper);
+
+        \Livewire\Livewire::test(\App\Livewire\Inventory\Suppliers::class)
+            ->call('edit', $this->supplier->id)
+            ->assertSet('form.phone', '07501112233')
+            ->set('form.phone', '07709998877')
+            ->set('form.lead_time_days', 2)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('editingId', null);
+
+        $this->assertSame('07709998877', $this->supplier->fresh()->phone);
+        $this->assertSame(2, $this->supplier->fresh()->lead_time_days);
+    }
 }
