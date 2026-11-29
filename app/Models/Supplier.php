@@ -9,12 +9,12 @@ class Supplier extends Model
 {
     protected $fillable = [
         'name', 'contact_person', 'phone', 'email', 'tax_number',
-        'address', 'payment_terms', 'is_active'
+        'address', 'payment_terms', 'lead_time_days', 'is_active'
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'lead_time_days' => 'integer'];
     }
 
     public function purchaseOrders(): HasMany

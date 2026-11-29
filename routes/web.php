@@ -16,6 +16,16 @@ use App\Livewire\Estimates\Show as EstimateShow;
 use App\Livewire\Inspections\Index as InspectionsIndex;
 use App\Livewire\Inspections\PublicReport;
 use App\Livewire\Inspections\Show as InspectionShow;
+use App\Livewire\Inventory\Bins as InventoryBins;
+use App\Livewire\Inventory\Parts as InventoryParts;
+use App\Livewire\Inventory\PartShow as InventoryPartShow;
+use App\Livewire\Inventory\PurchaseOrders as InventoryPurchaseOrders;
+use App\Livewire\Inventory\Reorder as InventoryReorder;
+use App\Livewire\Inventory\Suppliers as InventorySuppliers;
+use App\Livewire\WorkOrders\Index as WorkOrdersIndex;
+use App\Livewire\WorkOrders\Show as WorkOrderShow;
+use App\Livewire\Workshop\Efficiency;
+use App\Livewire\Workshop\MyTasks;
 use App\Livewire\Scheduling\Bays as ServiceBays;
 use App\Livewire\Scheduling\Services as ServicesCatalog;
 use App\Livewire\Scheduling\Technicians as TechniciansSchedule;
@@ -120,6 +130,20 @@ Route::middleware('auth')->group(function () {
     // M5 💬 خەمڵاندن و پەسەندکردن
     Route::get('/estimates', EstimatesIndex::class)->name('estimates.index')->middleware('can:estimates.view');
     Route::get('/estimates/{estimate}', EstimateShow::class)->name('estimates.show')->middleware('can:estimates.view');
+
+    // M6 🔧 فەرمانی کار و چاودێری وەستاکان
+    Route::get('/work-orders', WorkOrdersIndex::class)->name('work-orders.index')->middleware('can:workorders.view');
+    Route::get('/work-orders/{workOrder}', WorkOrderShow::class)->name('work-orders.show')->middleware('can:workorders.view');
+    Route::get('/my-tasks', MyTasks::class)->name('my-tasks')->middleware('can:jobs.work');
+    Route::get('/workshop/efficiency', Efficiency::class)->name('workshop.efficiency')->middleware('can:workorders.view');
+
+    // M7 📦 کۆگای زیرەک و پارچەکان
+    Route::get('/inventory/parts', InventoryParts::class)->name('inventory.parts')->middleware('can:inventory.view');
+    Route::get('/inventory/parts/{part}', InventoryPartShow::class)->name('inventory.parts.show')->middleware('can:inventory.view');
+    Route::get('/inventory/bins', InventoryBins::class)->name('inventory.bins')->middleware('can:inventory.view');
+    Route::get('/inventory/reorder', InventoryReorder::class)->name('inventory.reorder')->middleware('can:inventory.view');
+    Route::get('/inventory/purchase-orders', InventoryPurchaseOrders::class)->name('inventory.purchase-orders')->middleware('can:inventory.view');
+    Route::get('/inventory/suppliers', InventorySuppliers::class)->name('inventory.suppliers')->middleware('can:inventory.view');
 
     Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');

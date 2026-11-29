@@ -6,8 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** 🛒 فەرمانی کڕین لە دابینکەر */
 class PurchaseOrder extends Model
 {
+    public const STATUSES = [
+        'draft' => 'ڕەشنووس',
+        'ordered' => 'نێردرا بۆ دابینکەر',
+        'partial' => 'بەشێکی گەیشت',
+        'received' => 'هەمووی گەیشت',
+        'cancelled' => 'هەڵوەشێنرایەوە',
+    ];
+
+    public function statusLabel(): string
+    {
+        return __(self::STATUSES[$this->status] ?? $this->status);
+    }
+
     protected $fillable = [
         'po_number', 'supplier_id', 'warehouse_id', 'status',
         'total_amount', 'ordered_at', 'expected_at', 'received_at',

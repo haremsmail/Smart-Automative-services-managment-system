@@ -106,6 +106,15 @@
         </div>
 
         <div class="{{ $card }} space-y-3">
+            {{-- 🔗 M6: فەرمانی کار --}}
+            @php $workOrder = \App\Models\WorkOrder::where('estimate_id', $e->id)->first(); @endphp
+            @if ($workOrder)
+                <a href="{{ route('work-orders.show', $workOrder) }}" class="block rounded-xl bg-blue-50 p-3 text-sm font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">🔧 {{ __('فەرمانی کار') }}: {{ $workOrder->wo_number }} · {{ $workOrder->statusLabel() }} ←</a>
+            @elseif (in_array($e->status, ['approved', 'partially_approved'], true))
+                @can('workorders.manage')
+                    <button type="button" wire:click="createWorkOrder" class="w-full rounded-xl bg-blue-600 py-3 text-sm font-black text-white hover:bg-blue-700">🔧 {{ __('دروستکردنی فەرمانی کار (M6)') }}</button>
+                @endcan
+            @endif
             <h2 class="font-bold">📤 ناردنی داوای پەسەندکردن</h2>
             @if ($canManage && in_array($e->effectiveStatus(), ['draft', 'sent', 'expired'], true))
                 <div class="grid grid-cols-3 gap-2">

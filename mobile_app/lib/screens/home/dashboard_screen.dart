@@ -25,7 +25,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>)> _future;
+  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>)> _future;
 
   @override
   void initState() {
@@ -33,10 +33,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _future = _load();
   }
 
-  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>)> _load() async {
+  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>)> _load() async {
     final api = context.read<ApiService>();
-    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates(), api.inspections()]);
-    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>, results[3] as List<InspectionReport>);
+    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates(), api.inspections(), api.workOrders()]);
+    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>, results[3] as List<InspectionReport>, results[4] as List<WorkOrderProgress>);
   }
 
   Future<void> _refresh() async {
@@ -81,7 +81,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (snap.connectionState != ConnectionState.done) return Padding(padding: EdgeInsets.all(32), child: LoadingView());
                 if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
 
-                final (requests, appointments, estimates, reports) = snap.data!;
+                final (requests, appointments, estimates, reports, workOrders) = snap.data!;
+                final activeOrders = workOrders.where((w) => w.isActive).toList();
                 final waiting = estimates.where((e) => e.awaitingDecision).toList();
                 final newReports = reports.where((r) => r.isNew).toList();
                 final open = requests.where((r) => r.isOpen).toList();
@@ -90,6 +91,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   // 💬 M5: گەراج چاوەڕێی پەسەندکردنی کڕیارە
+                  // 🔧 M6: ئۆتۆمبێلەکەت لە چاککردندایە / ✅ ئامادەیە
+                  for (final w in activeOrders) ...[RepairProgressCard(order: w), const SizedBox(height: 10)],
                   // 🔍 M4: ڕاپۆرتی نوێی پشکنین (هێشتا نەبینراوە)
                   for (final r in newReports) ...[NewReportCard(report: r, onTap: () => _open(InspectionReportScreen(inspectionId: r.id))), const SizedBox(height: 10)],
                   if (newReports.isNotEmpty && waiting.isEmpty) const SizedBox(height: 14),
@@ -238,6 +241,69 @@ class RepairRequestCard extends StatelessWidget {
               StatusChip(status: request.status, label: request.statusLabel),
             ]),
           ),
+        ),
+      );
+}
+
+/// 🔧 کارتی پێشکەوتنی چاککردنەوە (M6): «٢ لە ٣ کار تەواو بوو» یان «✅ ئامادەیە»
+class RepairProgressCard extends StatelessWidget {
+  final WorkOrderProgress order;
+  const RepairProgressCard({super.key, required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = order.isReady;
+    final colors = ready ? const [Color(0xFF059669), Color(0xFF10B981)] : const [Color(0xFF0F172A), Color(0xFF334155)];
+
+    return Material(
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _showJobs(context),
+        child: Ink(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: colors, begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text(ready ? '✅' : '🔧', style: const TextStyle(fontSize: 28)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(ready ? tr('ئۆتۆمبێلەکەت ئامادەیە بۆ وەرگرتن') : tr('ئۆتۆمبێلەکەت لە چاککردندایە'),
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text('🚗 ${order.vehiclePlate ?? ''} · ${order.statusLabel}', style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 12)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right, color: Colors.white),
+            ]),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(value: order.ratio, minHeight: 8, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white)),
+            ),
+            const SizedBox(height: 6),
+            Text(tr('{done} لە {total} کار تەواو بوو', {'done': order.done, 'total': order.total}), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _showJobs(BuildContext context) => showModalBottomSheet(
+        context: context,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+            Text('🔧 ${order.number} · ${order.vehiclePlate ?? ''}', style: Theme.of(sheet).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            for (final j in order.jobs)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Text(switch (j.status) { 'done' => '✅', 'in_progress' => '🔧', 'paused' => '⏸️', _ => '⏳' }, style: const TextStyle(fontSize: 22)),
+                title: Text(j.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text([j.statusLabel, if (j.technician != null) '👨‍🔧 ${j.technician}'].join(' · ')),
+              ),
+          ]),
         ),
       );
 }

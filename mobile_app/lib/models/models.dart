@@ -362,3 +362,47 @@ class Estimate {
         expiresAt = _t(j['expires_at']),
         lines = ((j['lines'] ?? []) as List).map((e) => EstimateLineItem.fromJson(e as Map<String, dynamic>)).toList();
 }
+
+// ============================================================ 🔧 M6: پێشکەوتنی چاککردنەوە
+
+class WorkOrderJob {
+  final String title;
+  final String status; // pending | in_progress | paused | done
+  final String statusLabel;
+  final String? technician;
+
+  WorkOrderJob.fromJson(Map<String, dynamic> j)
+      : title = j['title'] ?? '',
+        status = j['status'] ?? 'pending',
+        statusLabel = j['status_label'] ?? '',
+        technician = j['technician'];
+}
+
+class WorkOrderProgress {
+  final int id;
+  final String number;
+  final String status; // open | in_progress | qc | ready | delivered
+  final String statusLabel;
+  final String? vehiclePlate;
+  final String? vehicleTitle;
+  final int done;
+  final int total;
+  final DateTime? readyAt;
+  final List<WorkOrderJob> jobs;
+
+  WorkOrderProgress.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        number = j['number'] ?? '',
+        status = j['status'] ?? 'open',
+        statusLabel = j['status_label'] ?? '',
+        vehiclePlate = j['vehicle']?['plate_number'],
+        vehicleTitle = j['vehicle']?['title'],
+        done = j['progress']?['done'] ?? 0,
+        total = j['progress']?['total'] ?? 0,
+        readyAt = _t(j['ready_at']),
+        jobs = ((j['jobs'] ?? []) as List).map((e) => WorkOrderJob.fromJson(e as Map<String, dynamic>)).toList();
+
+  bool get isReady => status == 'ready';
+  bool get isActive => status != 'delivered' && status != 'cancelled';
+  double get ratio => total == 0 ? 0 : done / total;
+}

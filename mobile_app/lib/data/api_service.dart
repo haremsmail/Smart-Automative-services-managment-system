@@ -152,6 +152,10 @@ class ApiService {
 
   Future<List<Estimate>> estimates() async => _list(await client.get('/estimates'), Estimate.fromJson);
 
+  // ------------------------------------------------------------ 🔧 M6: پێشکەوتنی چاککردنەوە
+
+  Future<List<WorkOrderProgress>> workOrders() async => _list(await client.get('/work-orders'), WorkOrderProgress.fromJson);
+
   Future<Estimate> estimate(int id) async => Estimate.fromJson((await client.get('/estimates/$id'))['data']);
 
   /// decisions: {lineId: 'approved' | 'declined'}

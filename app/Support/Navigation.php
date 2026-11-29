@@ -63,6 +63,19 @@ class Navigation
             $alerts[] = ['label' => 'کڕیار وەڵامی خەمڵاندنی دایەوە (٢٤ کاتژمێر)', 'count' => Estimate::whereNotNull('decided_at')->where('decided_at', '>=', now()->subDay())->count(), 'url' => route('estimates.index'), 'tone' => 'emerald', 'emoji' => '✅'];
         }
 
+        // M6: ئۆتۆمبێلی چاوەڕێی QC
+        if ($user->can('qc.perform')) {
+            $alerts[] = ['label' => 'ئۆتۆمبێل چاوەڕێی پشکنینی کوالیتییە (QC)', 'count' => \App\Models\WorkOrder::where('status', 'qc')->count(), 'url' => route('work-orders.index'), 'tone' => 'amber', 'emoji' => '✅'];
+        }
+        // M6: کاری نوێ بۆ وەستا
+        if ($user->can('jobs.work')) {
+            $alerts[] = ['label' => 'کاری نوێ بۆت دیاری کراوە', 'count' => \App\Models\JobCard::where('technician_id', $user->id)->where('status', 'pending')->count(), 'url' => route('my-tasks'), 'tone' => 'emerald', 'emoji' => '🔧'];
+        }
+        // M7: پارچەی کەمبووەوە
+        if ($user->can('inventory.view')) {
+            $alerts[] = ['label' => 'پارچەی کەمبووەوە لە کۆگا', 'count' => \App\Models\Part::lowStock()->count(), 'url' => route('inventory.reorder'), 'tone' => 'rose', 'emoji' => '📦'];
+        }
+
         return array_values(array_filter($alerts, fn ($a) => $a['count'] > 0));
     }
 }

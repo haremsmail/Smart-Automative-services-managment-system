@@ -141,6 +141,20 @@ class Show extends Component
         }, $channel === 'app' ? 'نێردرا بۆ ئەپی کڕیار 📱' : 'ئامادەیە: نامەکە بنێرە 📤');
     }
 
+    /** 🔗 M5 ← M6: لە خەمڵاندنی پەسەندکراوەوە فەرمانی کار دروست دەکات */
+    public function createWorkOrder(\App\Services\WorkOrderService $s)
+    {
+        try {
+            $wo = $s->createFromEstimate($this->me(), $this->estimate());
+        } catch (DomainException|AuthorizationException $e) {
+            $this->dispatch('flash', message: __($e->getMessage()), type: 'error');
+
+            return null;
+        }
+
+        return $this->redirectRoute('work-orders.show', $wo);
+    }
+
     public function render()
     {
         $e = Estimate::with(['lines.inspectionItem', 'vehicle', 'customer', 'creator', 'inspection'])->findOrFail($this->estimateId);

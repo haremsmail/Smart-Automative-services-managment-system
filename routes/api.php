@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RepairRequestController;
 use App\Http\Controllers\Api\V1\VehicleController;
+use App\Http\Controllers\Api\V1\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -71,5 +72,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/estimates', [EstimateController::class, 'index']);
         Route::get('/estimates/{estimate}', [EstimateController::class, 'show'])->whereNumber('estimate');
         Route::post('/estimates/{estimate}/decide', [EstimateController::class, 'decide'])->whereNumber('estimate');
+
+        // 🔧 M6: پێشکەوتنی چاککردنەوە
+        Route::get('/work-orders', [WorkOrderController::class, 'index']);
     });
 });
