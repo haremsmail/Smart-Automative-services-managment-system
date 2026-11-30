@@ -40,7 +40,7 @@ class HomeAndTimezoneTest extends TestCase
 
     public function test_each_role_lands_on_a_page_it_can_open(): void
     {
-        foreach (['admin' => 'appointments.board', 'advisor' => 'appointments.board', 'technician' => 'appointments.board', 'cashier' => 'appointments.board'] as $role => $route) {
+        foreach (['admin' => 'appointments.board', 'advisor' => 'appointments.board', 'technician' => 'appointments.board', 'cashier' => 'pos', 'storekeeper' => 'inventory.parts'] as $role => $route) {
             $user = $this->user($role);
 
             $this->actingAs($user)->get('/')->assertRedirect(route($route));

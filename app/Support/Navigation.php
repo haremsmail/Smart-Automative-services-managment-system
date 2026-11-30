@@ -76,6 +76,17 @@ class Navigation
             $alerts[] = ['label' => 'پارچەی کەمبووەوە لە کۆگا', 'count' => \App\Models\Part::lowStock()->count(), 'url' => route('inventory.reorder'), 'tone' => 'rose', 'emoji' => '📦'];
         }
 
+        // M8: پسوولەی دواکەوتوو (کۆتا ڕێکەوتی پارەدان تێپەڕیوە)
+        if ($user->can('sales.reports')) {
+            $alerts[] = ['label' => 'پسوولەی دواکەوتوو (قەرز)', 'count' => \App\Models\Invoice::outstanding()->whereDate('due_date', '<', today())->count(), 'url' => route('sales.invoices', ['status' => 'overdue']), 'tone' => 'rose', 'emoji' => '⏰'];
+        }
+
+        // M9: فەرمانی کڕینی دواکەوتوو + ڕەشنووسی خۆکار چاوەڕێی پەسەندکردن
+        if ($user->can('purchasing.manage')) {
+            $alerts[] = ['label' => 'فەرمانی کڕینی دواکەوتوو', 'count' => \App\Models\PurchaseOrder::whereIn('status', ['ordered', 'partial'])->whereDate('expected_at', '<', today())->count(), 'url' => route('inventory.purchase-orders', ['status' => 'late']), 'tone' => 'amber', 'emoji' => '🚚'];
+            $alerts[] = ['label' => 'ڕەشنووسی فەرمانی کڕین چاوەڕێی ناردنە', 'count' => \App\Models\PurchaseOrder::where('status', 'draft')->count(), 'url' => route('inventory.purchase-orders', ['status' => 'draft']), 'tone' => 'blue', 'emoji' => '📝'];
+        }
+
         return array_values(array_filter($alerts, fn ($a) => $a['count'] > 0));
     }
 }

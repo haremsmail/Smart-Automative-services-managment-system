@@ -50,7 +50,7 @@ class Parts extends Component
     private function resetForm(): void
     {
         $this->form = ['sku' => '', 'oem_number' => '', 'barcode' => '', 'name' => '', 'brand' => '', 'category_id' => null, 'preferred_supplier_id' => null, 'unit' => 'piece',
-            'cost_price' => null, 'selling_price' => null, 'min_stock_level' => 2, 'reorder_quantity' => 10, 'opening_qty' => 0, 'bin' => ''];
+            'cost_price' => null, 'selling_price' => null, 'wholesale_price' => null, 'min_stock_level' => 2, 'reorder_quantity' => 10, 'opening_qty' => 0, 'bin' => ''];
     }
 
     public function updatedSearch(): void
@@ -117,6 +117,7 @@ class Parts extends Component
             'form.unit' => 'required|string|max:20',
             'form.cost_price' => 'required|numeric|min:0',
             'form.selling_price' => 'required|numeric|min:0',
+            'form.wholesale_price' => 'nullable|numeric|min:0|lte:form.selling_price',
             'form.min_stock_level' => 'required|numeric|min:0',
             'form.reorder_quantity' => 'required|numeric|min:1',
             'form.opening_qty' => 'nullable|numeric|min:0',
@@ -126,7 +127,7 @@ class Parts extends Component
         /** @var User $me */
         $me = Auth::user();
         try {
-            $part = Part::create(collect($data)->except(['opening_qty', 'bin'])->all() + ['is_active' => true]);
+            $part = Part::create(collect($data)->except(['opening_qty', 'bin'])->map(fn ($v) => $v === '' ? null : $v)->all() + ['is_active' => true]);
             $w = $inv->defaultWarehouse($me->branch_id);
             if ((float) ($data['opening_qty'] ?? 0) > 0) {
                 $inv->receive($me, $part, $w, (float) $data['opening_qty'], (float) $data['cost_price'], notes: __('ژمارەی سەرەتایی'));

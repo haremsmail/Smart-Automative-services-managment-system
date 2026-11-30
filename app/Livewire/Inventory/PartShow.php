@@ -28,12 +28,14 @@ class PartShow extends Component
     public ?float $receiveCost = null;
     public ?float $countQty = null;
     public string $countReason = '';
+    public array $price = [];
 
     public function mount(Part $part, InventoryService $inv): void
     {
         $this->authorize('inventory.view');
         $this->partId = $part->id;
         $this->warehouseId = $inv->defaultWarehouse(auth()->user()->branch_id)->id;
+        $this->price = ['cost' => (string) (float) $part->cost_price, 'sell' => (string) (float) $part->selling_price, 'wholesale' => $part->wholesale_price !== null ? (string) (float) $part->wholesale_price : '', 'supplier' => $part->preferred_supplier_id, 'min' => (string) (float) $part->min_stock_level, 'reorder' => (string) (float) $part->reorder_quantity];
         $this->bins = $part->stockLevels()->pluck('bin_location', 'warehouse_id')->map(fn ($b) => (string) $b)->all();
     }
 
@@ -79,6 +81,28 @@ class PartShow extends Component
         }, '✏️ ژمارە ڕاستکرایەوە');
     }
 
+    /** 💰 نرخ و ڕێکخستنی داواکردن (نرخی کۆمەڵ بۆ M8، دابینکەر بۆ M9) */
+    public function savePrices(): void
+    {
+        $this->authorize('inventory.manage');
+        $d = $this->validate([
+            'price.cost' => 'required|numeric|min:0',
+            'price.sell' => 'required|numeric|min:0',
+            'price.wholesale' => 'nullable|numeric|min:0|lte:price.sell',
+            'price.supplier' => 'nullable|exists:suppliers,id',
+            'price.min' => 'required|numeric|min:0',
+            'price.reorder' => 'required|numeric|min:1',
+        ])['price'];
+        $part = Part::findOrFail($this->partId);
+        $old = $part->only(['cost_price', 'selling_price', 'wholesale_price', 'preferred_supplier_id', 'min_stock_level', 'reorder_quantity']);
+        $part->update([
+            'cost_price' => $d['cost'], 'selling_price' => $d['sell'], 'wholesale_price' => $d['wholesale'] === '' ? null : $d['wholesale'],
+            'preferred_supplier_id' => $d['supplier'] ?: null, 'min_stock_level' => $d['min'], 'reorder_quantity' => $d['reorder'],
+        ]);
+        app(\App\Services\AuditService::class)->record($this->me(), 'part.prices_updated', $part, $old, $part->only(array_keys($old)));
+        $this->dispatch('flash', message: __('💰 نرخەکان پاشەکەوت کران'), type: 'ok');
+    }
+
     public function render(InventoryService $inv)
     {
         $part = Part::with(['stockLevels.warehouse', 'category', 'preferredSupplier'])->findOrFail($this->partId);
@@ -92,6 +116,8 @@ class PartShow extends Component
             'daysLeft' => $daily > 0 ? (int) floor($stock / $daily) : null,
             'movements' => $part->stockMovements()->with(['creator', 'warehouse'])->limit(30)->get(),
             'warehouses' => Warehouse::where('is_active', true)->orderBy('name')->get(),
+            'suppliers' => \App\Models\Supplier::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'priceCompare' => app(\App\Services\ProcurementService::class)->priceComparison($part),
         ])->title($part->name);
     }
 }

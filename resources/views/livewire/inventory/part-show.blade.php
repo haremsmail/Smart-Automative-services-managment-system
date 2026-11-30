@@ -71,6 +71,37 @@
         @endcan
     </div>
 
+    {{-- 💰 نرخ و دابینکەر (M8/M9) --}}
+    <div class="grid gap-5 lg:grid-cols-2">
+        @can('inventory.manage')
+            <form wire:submit="savePrices" class="{{ $card }} grid gap-3 sm:grid-cols-3">
+                <h2 class="font-bold sm:col-span-3">💰 {{ __('نرخ و داواکردن') }}</h2>
+                <div><label class="text-xs text-slate-500">{{ __('نرخی کڕین') }}</label><input type="number" min="0" wire:model="price.cost" class="{{ $input }} w-full"></div>
+                <div><label class="text-xs text-slate-500">{{ __('نرخی فرۆشتن') }}</label><input type="number" min="0" wire:model="price.sell" class="{{ $input }} w-full">@error('price.sell') <div class="text-xs text-rose-600">{{ $message }}</div> @enderror</div>
+                <div><label class="text-xs text-slate-500">🏢 {{ __('نرخی کۆمەڵ') }}</label><input type="number" min="0" wire:model="price.wholesale" class="{{ $input }} w-full">@error('price.wholesale') <div class="text-xs text-rose-600">{{ $message }}</div> @enderror</div>
+                <div><label class="text-xs text-slate-500">🚚 {{ __('دابینکەر') }}</label><select wire:model="price.supplier" class="{{ $input }} w-full"><option value="">—</option>@foreach ($suppliers as $s) <option value="{{ $s->id }}">{{ $s->name }}</option> @endforeach</select></div>
+                <div><label class="text-xs text-slate-500">{{ __('کەمترین ئاست') }}</label><input type="number" min="0" wire:model="price.min" class="{{ $input }} w-full"></div>
+                <div><label class="text-xs text-slate-500">{{ __('بڕی داواکردن') }}</label><input type="number" min="1" wire:model="price.reorder" class="{{ $input }} w-full"></div>
+                @php $margin = (float) $part->selling_price > 0 ? round(((float) $part->selling_price - (float) $part->cost_price) / (float) $part->selling_price * 100, 1) : 0; @endphp
+                <div class="flex items-center gap-3 sm:col-span-3">
+                    <span class="text-sm text-slate-500">📈 {{ __('ڕێژەی قازانج') }}: <b class="{{ $margin >= 20 ? 'text-emerald-600' : 'text-amber-600' }}">{{ $margin }}%</b></span>
+                    <button type="submit" class="ms-auto rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white">💾 {{ __('پاشەکەوتکردن') }}</button>
+                </div>
+            </form>
+        @endcan
+        <div class="{{ $card }}">
+            <h2 class="mb-2 font-bold">💲 {{ __('بەراوردی نرخی دابینکەران') }}</h2>
+            @forelse ($priceCompare as $i => $c)
+                <div class="flex items-center justify-between border-t border-slate-100 py-2 text-sm dark:border-slate-800">
+                    <a href="{{ route('procurement.suppliers.show', $c['supplier']) }}" class="hover:text-blue-600">{{ $i === 0 ? '🏆 ' : '' }}{{ $c['supplier']->name }}</a>
+                    <span><b class="{{ $i === 0 ? 'text-emerald-600' : '' }}">{{ number_format($c['last_cost']) }}</b> <span class="text-xs text-slate-400">{{ $c['date']->format('Y-m-d') }}</span></span>
+                </div>
+            @empty
+                <div class="text-sm text-slate-400">{{ __('هێشتا لە هیچ دابینکەرێک وەرنەگیراوە.') }}</div>
+            @endforelse
+        </div>
+    </div>
+
     {{-- 📊 مێژووی جووڵە --}}
     <div class="{{ $card }} p-0">
         <h2 class="border-b border-slate-100 px-5 py-3 font-bold dark:border-slate-800">📊 {{ __('مێژووی جووڵە') }}</h2>

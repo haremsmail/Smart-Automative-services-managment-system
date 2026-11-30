@@ -406,3 +406,37 @@ class WorkOrderProgress {
   bool get isActive => status != 'delivered' && status != 'cancelled';
   double get ratio => total == 0 ? 0 : done / total;
 }
+
+/// 🧾 پسوولەی کڕیار (M8): کۆی گشتی، دراو، ماوە، و لینکی پسوولەی ئەلیکترۆنی
+class CustomerInvoice {
+  final int id;
+  final String number;
+  final String type; // pos | workshop
+  final String status; // unpaid | partial | paid
+  final String statusLabel;
+  final double total;
+  final double paid;
+  final double balance;
+  final DateTime? dueDate;
+  final bool overdue;
+  final String? vehiclePlate;
+  final DateTime? createdAt;
+  final String? receiptUrl;
+
+  CustomerInvoice.fromJson(Map<String, dynamic> j)
+      : id = j['id'],
+        number = j['number'] ?? '',
+        type = j['type'] ?? 'pos',
+        status = j['status'] ?? 'unpaid',
+        statusLabel = j['status_label'] ?? '',
+        total = (j['total'] as num?)?.toDouble() ?? 0,
+        paid = (j['paid'] as num?)?.toDouble() ?? 0,
+        balance = (j['balance'] as num?)?.toDouble() ?? 0,
+        dueDate = _t(j['due_date']),
+        overdue = j['overdue'] == true,
+        vehiclePlate = j['vehicle'],
+        createdAt = _t(j['created_at']),
+        receiptUrl = j['receipt_url'];
+
+  bool get isPaid => status == 'paid';
+}

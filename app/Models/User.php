@@ -114,6 +114,12 @@ class User extends Authenticatable
      */
     public function homeRoute(): ?string
     {
+        // 🎯 پەڕەی سەرەکی بە پێی ڕۆڵ (کاشێر ← سندوق، کۆگادار ← پارچەکان)
+        $byRole = ['cashier' => ['sales.create', 'pos'], 'storekeeper' => ['inventory.view', 'inventory.parts']];
+        if (($r = $byRole[$this->role?->name] ?? null) && $this->hasPermission($r[0])) {
+            return $r[1];
+        }
+
         $pages = [
             'appointments.view' => 'appointments.board',
             'customers.view' => 'customers.index',

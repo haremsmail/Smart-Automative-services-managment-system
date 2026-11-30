@@ -67,6 +67,14 @@ return [
             'inventory.view' => 'بینینی کۆگا و پارچەکان',
             'inventory.manage' => 'وەرگرتن، ڕاستکردنەوە، شوێنی پارچە و OCR',
             'purchasing.manage' => 'فەرمانی کڕین و دابینکەران',
+            'suppliers.pay' => 'پارەدان بە دابینکەران',
+        ],
+        'sales' => [
+            'sales.view' => 'بینینی پسوولە و فرۆشتن',
+            'sales.create' => 'فرۆشتن لە سندوق و دروستکردنی پسوولە',
+            'sales.discount' => 'دانانی داشکاندن',
+            'sales.void' => 'هەڵوەشاندنەوەی پسوولە',
+            'sales.reports' => 'ڕاپۆرتی فرۆشتن، قازانج و قەرز',
         ],
         'payments' => [
             'payments.create' => 'زیادکردنی پارەدان',

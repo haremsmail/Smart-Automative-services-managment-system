@@ -10,7 +10,7 @@ class InvoiceLine extends Model
 {
     protected $fillable = [
         'invoice_id', 'line_type', 'service_id', 'part_id',
-        'description', 'quantity', 'unit_price', 'tax_amount', 'subtotal'
+        'description', 'quantity', 'unit_price', 'discount', 'unit_cost', 'tax_amount', 'subtotal'
     ];
 
     protected function casts(): array
@@ -18,6 +18,8 @@ class InvoiceLine extends Model
         return [
             'quantity' => 'decimal:2',
             'unit_price' => 'decimal:2',
+            'discount' => 'decimal:2',
+            'unit_cost' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];

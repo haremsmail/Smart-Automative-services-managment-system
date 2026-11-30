@@ -4,7 +4,7 @@ namespace App\Livewire\Inventory;
 
 use App\Models\PurchaseOrder;
 use App\Models\User;
-use App\Services\InventoryService;
+use App\Services\ProcurementService;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +13,10 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** 🛒 فەرمانەکانی کڕین: ڕەشنووس ← نێردرا ← 📥 وەرگرتن (بەشێک یان هەمووی) */
+/**
+ * 🛒 فەرمانەکانی کڕین: ڕەشنووس ← 📤 نێردرا (👁️ بینرا ← ✅ پشتڕاستکرایەوە) ← 📥 وەرگرتنی بار ← تەواو
+ * M9: لینکی تایبەت بۆ دابینکەر، هەڵوەشاندنەوە، و وەرگرتن بە پشکنینی قبووڵ/ڕەتکراو
+ */
 #[Layout('components.layouts.app')]
 #[Title('فەرمانی کڕین')]
 class PurchaseOrders extends Component
@@ -21,8 +24,10 @@ class PurchaseOrders extends Component
     #[Url]
     public ?int $open = null;
 
-    /** @var array<int, float> lineId => بڕی وەرگیراو */
-    public array $receive = [];
+    #[Url]
+    public string $status = '';
+
+    public string $cancelReason = '';
 
     public function mount(): void
     {
@@ -40,12 +45,7 @@ class PurchaseOrders extends Component
     public function toggle(int $id): void
     {
         $this->open = $this->open === $id ? null : $id;
-        $this->receive = [];
-        if ($this->open) {
-            foreach (PurchaseOrder::with('lines')->find($id)?->lines ?? [] as $l) {
-                $this->receive[$l->id] = max(0, (float) $l->ordered_quantity - (float) $l->received_quantity);
-            }
-        }
+        $this->cancelReason = '';
     }
 
     private function run(callable $fn, string $ok): void
@@ -58,23 +58,38 @@ class PurchaseOrders extends Component
         }
     }
 
-    public function markOrdered(int $id, InventoryService $inv): void
+    /** 📤 ناردن ← ڕاستەوخۆ WhatsApp دەکرێتەوە لەگەڵ لینکی دابینکەر */
+    public function send(int $id, ProcurementService $proc): void
     {
-        $this->run(fn () => $inv->markOrdered($this->me(), PurchaseOrder::findOrFail($id)), '📤 نێردرا بۆ دابینکەر');
+        $po = PurchaseOrder::with('supplier')->findOrFail($id);
+        $this->run(function () use ($proc, $po) {
+            $proc->send($this->me(), $po);
+            if ($po->supplier?->phone) {
+                $this->dispatch('open-url', url: 'https://wa.me/'.\App\Services\EstimateService::internationalPhone($po->supplier->phone).'?text='.rawurlencode($proc->whatsappText($po->fresh())));
+            }
+        }, '📤 نێردرا بۆ دابینکەر');
     }
 
-    public function receiveGoods(InventoryService $inv): void
+    public function cancel(int $id, ProcurementService $proc): void
     {
-        $this->run(function () use ($inv) {
-            $inv->receivePurchaseOrder($this->me(), PurchaseOrder::findOrFail($this->open), $this->receive);
-            $this->toggle((int) $this->open);
-        }, '📥 کاڵا وەرگیرا و خرایە کۆگا');
+        if (mb_strlen(trim($this->cancelReason)) < 3) {
+            $this->dispatch('flash', message: __('هۆکاری هەڵوەشاندنەوە بنووسە.'), type: 'error');
+
+            return;
+        }
+        $this->run(fn () => $proc->cancel($this->me(), PurchaseOrder::findOrFail($id), trim($this->cancelReason)), '❌ فەرمان هەڵوەشێنرایەوە');
     }
 
-    public function render()
+    public function render(ProcurementService $proc)
     {
+        $orders = PurchaseOrder::with(['supplier', 'lines.part', 'creator'])
+            ->when(isset(PurchaseOrder::STATUSES[$this->status]), fn ($q) => $q->where('status', $this->status))
+            ->when($this->status === 'late', fn ($q) => $q->whereIn('status', ['ordered', 'partial'])->whereDate('expected_at', '<', today()))
+            ->latest('id')->limit(60)->get();
+
         return view('livewire.inventory.purchase-orders', [
-            'orders' => PurchaseOrder::with(['supplier', 'lines.part', 'creator'])->latest()->limit(50)->get(),
+            'orders' => $orders,
+            'proc' => $proc,
         ]);
     }
 }

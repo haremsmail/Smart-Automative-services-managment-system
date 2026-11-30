@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PosSession extends Model
 {
     protected $fillable = [
-        'cashier_id', 'branch_id', 'opening_cash', 'closing_cash',
+        'cashier_id', 'branch_id', 'opening_cash', 'closing_cash', 'expected_cash', 'cash_difference',
         'status', 'opened_at', 'closed_at', 'notes'
     ];
 
@@ -18,6 +18,8 @@ class PosSession extends Model
         return [
             'opening_cash' => 'decimal:2',
             'closing_cash' => 'decimal:2',
+            'expected_cash' => 'decimal:2',
+            'cash_difference' => 'decimal:2',
             'opened_at' => 'datetime',
             'closed_at' => 'datetime',
         ];

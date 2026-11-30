@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RepairRequestController;
 use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\WorkOrderController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -75,5 +76,6 @@ Route::prefix('v1')->group(function () {
 
         // 🔧 M6: پێشکەوتنی چاککردنەوە
         Route::get('/work-orders', [WorkOrderController::class, 'index']);
+        Route::get('/invoices', [InvoiceController::class, 'index']); // 🧾 M8: پسوولەکانم
     });
 });

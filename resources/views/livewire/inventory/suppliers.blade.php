@@ -27,7 +27,7 @@
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         @forelse ($suppliers as $s)
             <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 text-sm last:border-0 dark:border-slate-800">
-                <div><b>{{ $s->name }}</b> <span class="text-xs text-slate-500">{{ $s->contact_person }} @if ($s->phone) · <span dir="ltr">{{ $s->phone }}</span> @endif</span></div>
+                <div><a href="{{ route('procurement.suppliers.show', $s) }}" class="font-bold hover:text-blue-600">{{ $s->name }} ⭐</a> <span class="text-xs text-slate-500">{{ $s->contact_person }} @if ($s->phone) · <span dir="ltr">{{ $s->phone }}</span> @endif</span></div>
                 <div class="flex gap-2 text-xs">
                     <span class="rounded-full bg-blue-100 px-2.5 py-1 font-bold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">🚚 {{ $s->lead_time_days }} {{ __('ڕۆژ') }}</span>
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 dark:bg-slate-800">{{ $s->purchase_orders_count }} {{ __('فەرمان') }}</span>

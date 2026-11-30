@@ -67,6 +67,16 @@ class InventoryService
     public function receive(User $actor, Part $part, Warehouse $warehouse, float $qty, ?float $unitCost = null, ?string $referenceType = null, ?int $referenceId = null, string $type = 'in', ?string $notes = null): StockMovement
     {
         $this->authorize($actor, 'inventory.manage');
+
+        return $this->restock($actor, $part, $warehouse, $qty, $unitCost, $referenceType, $referenceId, $type, $notes);
+    }
+
+    /**
+     * 📥 زیادکردن بۆ کۆگا بەبێ پشکنینی مۆڵەتی کۆگا.
+     * تەنها خزمەتگوزارییەکان بەکاریدەهێنن کە خۆیان مۆڵەتیان پشکنیوە (گەڕاندنەوەی فرۆشتن، وەرگرتنی بار).
+     */
+    public function restock(User $actor, Part $part, Warehouse $warehouse, float $qty, ?float $unitCost = null, ?string $referenceType = null, ?int $referenceId = null, string $type = 'in', ?string $notes = null): StockMovement
+    {
         if ($qty <= 0) {
             throw new DomainException('ژمارە دەبێت لە سفر زیاتر بێت.');
         }
@@ -178,24 +188,29 @@ class InventoryService
             ->groupBy('part_id')
             ->pluck('used', 'part_id');
 
+        $onOrder = $this->onOrder();
+
         return Part::with(['preferredSupplier', 'stockLevels'])
             ->where('is_active', true)
             ->get()
-            ->map(function (Part $part) use ($usage) {
+            ->map(function (Part $part) use ($usage, $onOrder) {
                 $stock = $part->totalStock();
+                $incoming = (float) ($onOrder[$part->id] ?? 0);
                 $daily = round(((float) ($usage[$part->id] ?? 0)) / self::USAGE_WINDOW, 3);
                 $lead = $part->preferredSupplier?->lead_time_days ?? 3;
                 $reorderPoint = max((float) $part->min_stock_level, ceil($daily * ($lead + self::SAFETY_DAYS)));
 
-                if ($stock > $reorderPoint) {
+                // 🚚 ئەوەی پێشتر داواکراوە و لە ڕێگادایە حیساب دەکرێت (بۆ ئەوەی دووجار داوا نەکرێت)
+                if ($stock + $incoming > $reorderPoint) {
                     return null;
                 }
 
-                $suggested = max((float) $part->reorder_quantity ?: 1, ceil($daily * 30 + $reorderPoint - $stock));
+                $suggested = max((float) $part->reorder_quantity ?: 1, ceil($daily * 30 + $reorderPoint - $stock - $incoming));
 
                 return [
                     'part' => $part,
                     'stock' => $stock,
+                    'on_order' => $incoming,
                     'daily_usage' => $daily,
                     'days_left' => $daily > 0 ? (int) floor($stock / $daily) : null,
                     'lead_time' => $lead,
@@ -212,6 +227,16 @@ class InventoryService
             ->values();
     }
 
+    /** 🚚 بڕی لە ڕێگادا: partId => (داواکراو − گەیشتوو) لە فەرمانە کراوەکان */
+    public function onOrder(): Collection
+    {
+        return \App\Models\PurchaseOrderLine::query()
+            ->whereHas('purchaseOrder', fn ($q) => $q->whereIn('status', PurchaseOrder::OPEN))
+            ->selectRaw('part_id, SUM(ordered_quantity - received_quantity) as qty')
+            ->groupBy('part_id')
+            ->pluck('qty', 'part_id')
+            ->map(fn ($q) => max(0, (float) $q));
+    }
     /**
      * 🛒 فەرمانی کڕینی ڕەشنووس بۆ هەر دابینکەرێک.
      * $lines = [partId => qty]
@@ -255,45 +280,19 @@ class InventoryService
         });
     }
 
+    /** 📤 ناردن بۆ دابینکەر (M9: لینکی تایبەت بۆ دابینکەر دروست دەبێت) */
     public function markOrdered(User $actor, PurchaseOrder $po): void
     {
-        $this->authorize($actor, 'purchasing.manage');
-        if ($po->status !== 'draft') {
-            throw new DomainException('تەنها ڕەشنووس دەتوانرێت بنێردرێت.');
-        }
-        $po->update(['status' => 'ordered', 'ordered_at' => now()]);
-        $this->audit->record($actor, 'purchase_order.ordered', $po);
+        app(ProcurementService::class)->send($actor, $po);
     }
 
     /**
-     * 📥 وەرگرتنی کاڵا: $received = [lineId => qty]
-     * بڕی وەرگیراو دەچێتە کۆگا. ئەگەر هەمووی گەیشت ← received، ئەگەر نا ← partial
+     * 📥 وەرگرتنی خێرا: هەمووی قبووڵ دەکرێت. $received = [lineId => qty]
+     * بۆ پشکنینی وردتر (ڕەتکردنەوە، نرخی ڕاستەقینە، هەڵسەنگاندن) ProcurementService::receive بەکاربهێنە.
      */
     public function receivePurchaseOrder(User $actor, PurchaseOrder $po, array $received): void
     {
-        $this->authorize($actor, 'inventory.manage');
-        if (! in_array($po->status, ['ordered', 'partial'], true)) {
-            throw new DomainException('ئەم فەرمانە هێشتا نەنێردراوە بۆ دابینکەر.');
-        }
-
-        DB::transaction(function () use ($actor, $po, $received) {
-            $po->load('lines.part', 'warehouse');
-            foreach ($po->lines as $line) {
-                $qty = (float) ($received[$line->id] ?? 0);
-                $remaining = (float) $line->ordered_quantity - (float) $line->received_quantity;
-                if ($qty <= 0) {
-                    continue;
-                }
-                if ($qty > $remaining) {
-                    throw new DomainException(__('زیاتر لە بڕی داواکراو: :name', ['name' => $line->part->name]));
-                }
-                $this->receive($actor, $line->part, $po->warehouse, $qty, (float) $line->unit_cost, 'PurchaseOrder', $po->id);
-                $line->increment('received_quantity', $qty);
-            }
-
-            $complete = $po->lines()->get()->every(fn ($l) => (float) $l->received_quantity >= (float) $l->ordered_quantity);
-            $po->update(['status' => $complete ? 'received' : 'partial', 'received_at' => $complete ? now() : null]);
-        });
+        app(ProcurementService::class)->receive($actor, $po, collect($received)->map(fn ($q) => ['received' => (float) $q])->all());
     }
 
     /** 💰 بەهای کۆگا (بە نرخی کڕین) */

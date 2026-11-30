@@ -22,6 +22,17 @@ use App\Livewire\Inventory\PartShow as InventoryPartShow;
 use App\Livewire\Inventory\PurchaseOrders as InventoryPurchaseOrders;
 use App\Livewire\Inventory\Reorder as InventoryReorder;
 use App\Livewire\Inventory\Suppliers as InventorySuppliers;
+use App\Livewire\Sales\Pos as SalesPos;
+use App\Livewire\Sales\Invoices as SalesInvoices;
+use App\Livewire\Sales\InvoiceShow as SalesInvoiceShow;
+use App\Livewire\Sales\Receivables as SalesReceivables;
+use App\Livewire\Sales\Reports as SalesReports;
+use App\Livewire\Procurement\Dashboard as ProcurementDashboard;
+use App\Livewire\Procurement\OrderForm as ProcurementOrderForm;
+use App\Livewire\Procurement\Receive as ProcurementReceive;
+use App\Livewire\Procurement\SupplierShow as ProcurementSupplierShow;
+use App\Livewire\Procurement\SupplierPortal as ProcurementSupplierPortal;
+use App\Http\Controllers\PublicDocumentController;
 use App\Livewire\WorkOrders\Index as WorkOrdersIndex;
 use App\Livewire\WorkOrders\Show as WorkOrderShow;
 use App\Livewire\Workshop\Efficiency;
@@ -70,6 +81,9 @@ Route::get('/book/{token}', BookingManage::class)->name('booking.manage')->where
 Route::get('/r/{token}', PublicReport::class)->name('report.show')->where('token', '[A-Za-z0-9]{40}');
 Route::get('/r/{token}/media/{media}', [InspectionMediaController::class, 'public'])->name('report.media')->where('token', '[A-Za-z0-9]{40}');
 Route::get('/a/{token}', PublicApproval::class)->name('approval.show')->where('token', '[A-Za-z0-9]{40}');
+// 🧾 M8: پسوولەی ئەلیکترۆنی + 🔗 M9: لینکی دابینکەر بۆ بینین و پشتڕاستکردنەوەی فەرمانی کڕین
+Route::get('/receipt/{token}', [PublicDocumentController::class, 'receipt'])->name('receipt.show')->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1');
+Route::get('/po/{token}', ProcurementSupplierPortal::class)->name('po.public')->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1');
 
 // پەڕەی چوونەژوورەوە (Livewire)
 Route::middleware('guest')->group(function () {
@@ -144,6 +158,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory/reorder', InventoryReorder::class)->name('inventory.reorder')->middleware('can:inventory.view');
     Route::get('/inventory/purchase-orders', InventoryPurchaseOrders::class)->name('inventory.purchase-orders')->middleware('can:inventory.view');
     Route::get('/inventory/suppliers', InventorySuppliers::class)->name('inventory.suppliers')->middleware('can:inventory.view');
+
+    // 💰 M8: فرۆشتنی ڕاستەوخۆ و سندوق (POS)
+    Route::get('/pos', SalesPos::class)->name('pos')->middleware('can:sales.create');
+    Route::get('/sales/invoices', SalesInvoices::class)->name('sales.invoices')->middleware('can:sales.view');
+    Route::get('/sales/invoices/{invoice}', SalesInvoiceShow::class)->name('sales.invoices.show')->whereNumber('invoice')->middleware('can:sales.view');
+    Route::get('/sales/receivables', SalesReceivables::class)->name('sales.receivables')->middleware('can:sales.reports');
+    Route::get('/sales/reports', SalesReports::class)->name('sales.reports')->middleware('can:sales.reports');
+
+    // 🚚 M9: کڕین و دابینکەران
+    Route::get('/procurement', ProcurementDashboard::class)->name('procurement.dashboard')->middleware('can:inventory.view');
+    Route::get('/procurement/orders/create', ProcurementOrderForm::class)->name('procurement.orders.create')->middleware('can:purchasing.manage');
+    Route::get('/procurement/orders/{purchaseOrder}/edit', ProcurementOrderForm::class)->name('procurement.orders.edit')->whereNumber('purchaseOrder')->middleware('can:purchasing.manage');
+    Route::get('/procurement/orders/{purchaseOrder}/receive', ProcurementReceive::class)->name('procurement.orders.receive')->whereNumber('purchaseOrder')->middleware('can:inventory.manage');
+    Route::get('/procurement/suppliers/{supplier}', ProcurementSupplierShow::class)->name('procurement.suppliers.show')->whereNumber('supplier')->middleware('can:inventory.view');
 
     Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');

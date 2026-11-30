@@ -61,13 +61,25 @@ return [
             ],
         ],
         [
+            'key' => 'sales',
+            'label' => 'فرۆشتن',
+            'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
+            'items' => [
+                ['perm' => 'sales.create', 'route' => 'pos', 'active' => 'pos', 'label' => 'سندوق (POS)', 'desc' => '⚡ فرۆشتنی خێرای پارچە و خزمەتگوزاری', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
+                ['perm' => 'sales.view', 'route' => 'sales.invoices', 'active' => 'sales.invoices*', 'label' => 'پسوولەکان', 'desc' => 'هەموو فرۆشتنەکان، وەرگرتنی قەرز و چاپ', 'icon' => 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z'],
+                ['perm' => 'sales.reports', 'route' => 'sales.receivables', 'active' => 'sales.receivables', 'label' => 'کۆمەڵ و قەرز', 'desc' => '🏢 کڕیارانی کۆمەڵ، سنووری قەرز و کۆنی قەرز', 'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
+                ['perm' => 'sales.reports', 'route' => 'sales.reports', 'active' => 'sales.reports', 'label' => 'ڕاپۆرتی فرۆشتن', 'desc' => 'قازانج، شێوازی پارەدان و داخستنی سندوق', 'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+            ],
+        ],
+        [
             'key' => 'inventory',
-            'label' => 'کۆگا',
+            'label' => 'کۆگا و کڕین',
             'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
             'items' => [
                 ['perm' => 'inventory.view', 'route' => 'inventory.parts', 'active' => 'inventory.parts*', 'label' => 'پارچەکان', 'desc' => 'ژمارە، شوێن و 📸 ناسینەوە بە وێنە (OCR)', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
                 ['perm' => 'inventory.view', 'route' => 'inventory.bins', 'active' => 'inventory.bins', 'label' => 'نەخشەی کۆگا', 'desc' => 'شوێنی پارچەکان (A-03-2) و لەیبڵی QR', 'icon' => 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7'],
                 ['perm' => 'inventory.view', 'route' => 'inventory.reorder', 'active' => 'inventory.reorder', 'label' => 'داواکردنی خۆکار', 'desc' => 'پێشبینی کەی پارچە تەواو دەبێت', 'icon' => 'M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z'],
+                ['perm' => 'inventory.view', 'route' => 'procurement.dashboard', 'active' => 'procurement.*', 'label' => 'داشبۆردی کڕین', 'desc' => '🤖 فەرمانی خۆکار، دواکەوتوو و ⭐ پلەی دابینکەران', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
                 ['perm' => 'inventory.view', 'route' => 'inventory.purchase-orders', 'active' => 'inventory.purchase-orders', 'label' => 'فەرمانی کڕین', 'desc' => 'ناردن بۆ دابینکەر و وەرگرتنی کاڵا', 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],
                 ['perm' => 'inventory.view', 'route' => 'inventory.suppliers', 'active' => 'inventory.suppliers', 'label' => 'دابینکەران', 'desc' => 'کۆمپانیاکان و ماوەی گەیاندن', 'icon' => 'M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0'],
             ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/i18n.dart';
 
 import '../../core/theme.dart';
@@ -25,7 +26,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>)> _future;
+  late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>, List<CustomerInvoice>)> _future;
 
   @override
   void initState() {
@@ -33,10 +34,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _future = _load();
   }
 
-  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>)> _load() async {
+  Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>, List<CustomerInvoice>)> _load() async {
     final api = context.read<ApiService>();
-    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates(), api.inspections(), api.workOrders()]);
-    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>, results[3] as List<InspectionReport>, results[4] as List<WorkOrderProgress>);
+    final results = await Future.wait([api.repairRequests(), api.appointments(), api.estimates(), api.inspections(), api.workOrders(), api.invoices()]);
+    return (results[0] as List<RepairRequest>, results[1] as List<Appointment>, results[2] as List<Estimate>, results[3] as List<InspectionReport>, results[4] as List<WorkOrderProgress>, results[5] as List<CustomerInvoice>);
   }
 
   Future<void> _refresh() async {
@@ -81,7 +82,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (snap.connectionState != ConnectionState.done) return Padding(padding: EdgeInsets.all(32), child: LoadingView());
                 if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
 
-                final (requests, appointments, estimates, reports, workOrders) = snap.data!;
+                final (requests, appointments, estimates, reports, workOrders, invoices) = snap.data!;
                 final activeOrders = workOrders.where((w) => w.isActive).toList();
                 final waiting = estimates.where((e) => e.awaitingDecision).toList();
                 final newReports = reports.where((r) => r.isNew).toList();
@@ -111,6 +112,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   else
                     _AppointmentTile(upcoming.first),
                   const SizedBox(height: 14),
+                  // 🧾 M8: پسوولەکانم
+                  if (invoices.isNotEmpty) ...[InvoicesSection(invoices: invoices), const SizedBox(height: 14)],
                   if (requests.any((r) => !r.isOpen))
                     TextButton.icon(onPressed: () => _open(const RepairRequestsScreen()), icon: const Icon(Icons.history), label: Text(tr('مێژووی داواکارییەکانی چاککردنەوە'))),
                 ]);
@@ -306,4 +309,46 @@ class RepairProgressCard extends StatelessWidget {
           ]),
         ),
       );
+}
+/// 🧾 پسوولەکانم (M8): قەرزی ماوە + دوایین پسوولەکان. کرتە ← پسوولەی ئەلیکترۆنی دەکرێتەوە
+class InvoicesSection extends StatelessWidget {
+  final List<CustomerInvoice> invoices;
+  const InvoicesSection({super.key, required this.invoices});
+
+  static String _money(double v) => v.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+
+  @override
+  Widget build(BuildContext context) {
+    final balance = invoices.fold<double>(0, (sum, i) => sum + i.balance);
+    final overdue = invoices.any((i) => i.overdue);
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionTitle(tr('🧾 پسوولەکانم')),
+      if (balance > 0)
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: overdue ? const Color(0xFFFFE4E6) : const Color(0xFFFEF3C7),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(children: [
+            Text(overdue ? '⏰' : '💳', style: const TextStyle(fontSize: 24)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(overdue ? tr('پارەدانت دواکەوتووە') : tr('قەرزی ماوە'), style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF7C2D12)))),
+            Text('${_money(balance)} ${tr('د.ع')}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF9F1239))),
+          ]),
+        ),
+      for (final i in invoices.take(4))
+        Card(
+          child: ListTile(
+            leading: Text(i.type == 'workshop' ? '🔧' : '🛒', style: const TextStyle(fontSize: 24)),
+            title: Text('${i.number}${i.vehiclePlate != null ? ' · ${i.vehiclePlate}' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(i.balance > 0 ? '${i.statusLabel} · ${tr('ماوە')}: ${_money(i.balance)}' : i.statusLabel),
+            trailing: Text(_money(i.total), style: TextStyle(fontWeight: FontWeight.w900, color: i.isPaid ? const Color(0xFF059669) : const Color(0xFFE11D48))),
+            onTap: i.receiptUrl == null ? null : () => launchUrl(Uri.parse(i.receiptUrl!), mode: LaunchMode.externalApplication),
+          ),
+        ),
+    ]);
+  }
 }

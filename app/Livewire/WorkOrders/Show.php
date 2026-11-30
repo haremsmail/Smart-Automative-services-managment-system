@@ -133,9 +133,19 @@ class Show extends Component
         $this->run(fn () => $s->deliver($this->me(), $this->wo()), '🚗 ئۆتۆمبێل ڕادەست کرایەوە');
     }
 
+    /** 🧾 M8: پسوولە لە خەمڵاندنی پەسەندکراو + پارچە زیادەکان */
+    public function createInvoice(\App\Services\SalesService $sales): void
+    {
+        try {
+            $invoice = $sales->invoiceFromWorkOrder($this->me(), $this->wo());
+            $this->redirectRoute('sales.invoices.show', $invoice);
+        } catch (DomainException|AuthorizationException $e) {
+            $this->dispatch('flash', message: __($e->getMessage()), type: 'error');
+        }
+    }
     public function render()
     {
-        $wo = WorkOrder::with(['vehicle', 'customer', 'advisor', 'estimate', 'inspection', 'jobCards.technician', 'jobCards.openLog', 'jobCards.parts.part', 'jobCards.timeLogs', 'qcChecks.inspector'])->findOrFail($this->workOrderId);
+        $wo = WorkOrder::with(['vehicle', 'customer', 'advisor', 'estimate', 'inspection', 'jobCards.technician', 'jobCards.openLog', 'jobCards.parts.part', 'jobCards.timeLogs', 'qcChecks.inspector', 'invoices'])->findOrFail($this->workOrderId);
 
         return view('livewire.work-orders.show', [
             'wo' => $wo,

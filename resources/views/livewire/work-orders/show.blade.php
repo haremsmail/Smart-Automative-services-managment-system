@@ -156,6 +156,21 @@
             @else
                 <p class="text-sm text-slate-500">{{ __('دوای QC ی سەرکەوتوو ئامادە دەبێت.') }}</p>
             @endif
+
+            {{-- 🧾 M8: پسوولە --}}
+            @if (in_array($wo->status, ['ready', 'delivered'], true))
+                @php $woInvoice = $wo->invoices->whereNull('voided_at')->first(); @endphp
+                <div class="border-t border-slate-100 pt-3 dark:border-slate-800">
+                    @if ($woInvoice)
+                        <a href="{{ route('sales.invoices.show', $woInvoice) }}" class="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm hover:bg-blue-50 dark:bg-slate-800">
+                            <span>🧾 <b class="font-mono">{{ $woInvoice->invoice_number }}</b> · {{ $woInvoice->statusLabel() }}</span>
+                            <b>{{ number_format((float) $woInvoice->grand_total) }} {{ __('د.ع') }}</b>
+                        </a>
+                    @elseif (auth()->user()->can('sales.create'))
+                        <button type="button" wire:click="createInvoice" class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700">🧾 {{ __('دروستکردنی پسوولە') }} (M8)</button>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 </div>
