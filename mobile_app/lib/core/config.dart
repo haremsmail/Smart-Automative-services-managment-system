@@ -27,4 +27,5 @@ class AppConfig {
 
   /// هەر چەند چرکە جارێک دۆخی داواکاری چاککردنەوە نوێ دەکرێتەوە
   static const Duration trackingRefresh = Duration(seconds: 10); // 📡 بۆ بینینی جووڵەی وەستا
+  static const Duration homeRefresh = Duration(seconds: 20); // 🔄 نوێکردنەوەی خۆکاری شاشەی سەرەکی
 }

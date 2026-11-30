@@ -4,7 +4,7 @@
     $gradeTone = ['A' => 'bg-emerald-500', 'B' => 'bg-blue-500', 'C' => 'bg-amber-500', 'D' => 'bg-rose-500'];
 @endphp
 
-<div class="mx-auto max-w-6xl space-y-6">
+<div class="mx-auto max-w-6xl space-y-6" wire:poll.30s>
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
             <h1 class="text-2xl font-bold">🚚 {{ __('کڕین و دابینکەران') }}</h1>

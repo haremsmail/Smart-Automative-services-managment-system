@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/i18n.dart';
 
+import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../data/api_service.dart';
 import '../../models/models.dart';
@@ -16,6 +19,8 @@ import '../reports/estimate_screen.dart';
 import '../reports/inspection_report_screen.dart';
 import '../reports/reports_screen.dart';
 
+typedef _DashData = (List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>, List<CustomerInvoice>);
+
 /// 🏠 شاشەی سەرەکی: دوگمەی گەورەی 🚨، داواکارییە کراوەکان، نۆرەی داهاتوو
 class DashboardScreen extends StatefulWidget {
   final void Function(int tab) onOpenTab;
@@ -25,13 +30,49 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
+  /// 🔄 هەر ٢٠ چرکە بێدەنگ نوێ دەبێتەوە (تەنها کاتێک ئەپ کراوەیە، بۆ پاراستنی باتری)
+  Timer? _timer;
+  _DashData? _last;
   late Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>, List<CustomerInvoice>)> _future;
 
   @override
   void initState() {
     super.initState();
     _future = _load();
+    WidgetsBinding.instance.addObserver(this);
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(AppConfig.homeRefresh, (_) => _silentRefresh());
+  }
+
+  Future<void> _silentRefresh() async {
+    try {
+      final data = await _load();
+      if (mounted) setState(() => _future = Future.value(data));
+    } catch (_) {
+      // ئینتەرنێت نەبوو: داتای پێشوو دەمێنێت، جاری داهاتوو هەوڵ دەدرێتەوە
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _silentRefresh(); // گەڕایەوە بۆ ئەپ ← یەکسەر نوێ بکەرەوە
+      _startTimer();
+    } else if (state == AppLifecycleState.paused) {
+      _timer?.cancel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<(List<RepairRequest>, List<Appointment>, List<Estimate>, List<InspectionReport>, List<WorkOrderProgress>, List<CustomerInvoice>)> _load() async {
@@ -79,10 +120,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             FutureBuilder(
               future: _future,
               builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) return Padding(padding: EdgeInsets.all(32), child: LoadingView());
+                if (snap.hasData) _last = snap.data;
+                // لە کاتی نوێکردنەوەی بێدەنگدا داتای پێشوو پیشان دەدرێت (بێ لەرزین)
+                if (snap.connectionState != ConnectionState.done && _last == null) return Padding(padding: EdgeInsets.all(32), child: LoadingView());
                 if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
 
-                final (requests, appointments, estimates, reports, workOrders, invoices) = snap.data!;
+                final (requests, appointments, estimates, reports, workOrders, invoices) = snap.data ?? _last!;
                 final activeOrders = workOrders.where((w) => w.isActive).toList();
                 final waiting = estimates.where((e) => e.awaitingDecision).toList();
                 final newReports = reports.where((r) => r.isNew).toList();

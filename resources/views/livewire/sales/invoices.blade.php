@@ -3,7 +3,7 @@
     $tone = ['paid' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', 'partial' => 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', 'unpaid' => 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', 'void' => 'bg-slate-200 text-slate-500 line-through dark:bg-slate-800'];
 @endphp
 
-<div class="mx-auto max-w-6xl space-y-5">
+<div class="mx-auto max-w-6xl space-y-5" wire:poll.30s>
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
             <h1 class="text-2xl font-bold">🧾 {{ __('پسوولەکان') }}</h1>

@@ -3,7 +3,7 @@
     $money = fn ($v) => number_format((float) $v);
 @endphp
 
-<div class="mx-auto max-w-5xl space-y-6" x-data x-on:open-url.window="window.open($event.detail.url, '_blank', 'noopener')">
+<div class="mx-auto max-w-5xl space-y-6" wire:poll.30s x-data x-on:open-url.window="window.open($event.detail.url, '_blank', 'noopener')">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
             <h1 class="text-2xl font-bold">🛒 {{ __('فەرمانەکانی کڕین') }}</h1>
