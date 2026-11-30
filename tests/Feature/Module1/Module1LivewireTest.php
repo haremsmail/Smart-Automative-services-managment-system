@@ -217,4 +217,13 @@ class Module1LivewireTest extends TestCase
         $this->expectException(\LogicException::class);
         $log->update(['action' => 'changed']);
     }
+
+    public function test_edit_page_opens_for_app_customer_without_email(): void
+    {
+        $admin = $this->makeUser('admin');
+        $customer = $this->makeUser('customer');
+        $customer->forceFill(['email' => null])->save();
+
+        $this->actingAs($admin)->get(route('users.edit', $customer))->assertOk();
+    }
 }
