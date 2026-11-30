@@ -50,15 +50,15 @@
                     <tr wire:key="row-{{ $line->id }}" class="align-top">
                         @if ($draft && $canManage)
                             <td class="p-2">
-                                <input type="text" wire:model="rows.{{ $line->id }}.description" class="{{ $input }}">
+                                <input type="text" wire:model.blur="rows.{{ $line->id }}.description" class="{{ $input }}">
                                 @if ($line->inspectionItem) <div class="mt-0.5 text-[11px] text-slate-400">{{ $line->inspectionItem->emoji() }} لە پشکنینەوە</div> @endif
                                 @error("rows.{$line->id}.description") <div class="text-xs text-rose-600">{{ $message }}</div> @enderror
                             </td>
-                            <td class="p-2"><select wire:model="rows.{{ $line->id }}.line_type" class="{{ $input }}">@foreach (\App\Models\EstimateLine::TYPES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></td>
-                            <td class="p-2"><input type="number" step="0.01" wire:model="rows.{{ $line->id }}.quantity" class="{{ $input }}"></td>
-                            <td class="p-2"><input type="number" step="250" wire:model="rows.{{ $line->id }}.unit_price" class="{{ $input }}">@error("rows.{$line->id}.unit_price") <div class="text-xs text-rose-600">{{ $message }}</div> @enderror</td>
-                            <td class="p-2"><input type="number" step="0.25" wire:model="rows.{{ $line->id }}.estimated_hours" class="{{ $input }}"></td>
-                            <td class="p-2"><select wire:model="rows.{{ $line->id }}.priority" class="{{ $input }}">@foreach (\App\Models\EstimateLine::PRIORITIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></td>
+                            <td class="p-2"><select wire:model.blur="rows.{{ $line->id }}.line_type" class="{{ $input }}">@foreach (\App\Models\EstimateLine::TYPES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></td>
+                            <td class="p-2"><input type="number" step="0.01" wire:model.blur="rows.{{ $line->id }}.quantity" class="{{ $input }}"></td>
+                            <td class="p-2"><input type="number" step="250" wire:model.blur="rows.{{ $line->id }}.unit_price" class="{{ $input }}">@error("rows.{$line->id}.unit_price") <div class="text-xs text-rose-600">{{ $message }}</div> @enderror</td>
+                            <td class="p-2"><input type="number" step="0.25" wire:model.blur="rows.{{ $line->id }}.estimated_hours" class="{{ $input }}"></td>
+                            <td class="p-2"><select wire:model.blur="rows.{{ $line->id }}.priority" class="{{ $input }}">@foreach (\App\Models\EstimateLine::PRIORITIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></td>
                             <td class="p-2 font-bold">{{ number_format((float) $line->subtotal) }}</td>
                             <td class="whitespace-nowrap p-2">
                                 <button type="button" wire:click="saveLine({{ $line->id }})" class="rounded-lg bg-blue-600 px-2 py-1 text-xs font-bold text-white">💾</button>

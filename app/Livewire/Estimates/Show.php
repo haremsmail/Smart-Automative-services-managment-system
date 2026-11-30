@@ -108,10 +108,25 @@ class Show extends Component
 
     public function saveLine(int $id, EstimateService $s): void
     {
+        $this->persistRow($id, $s, 'پاشەکەوت کرا');
+    }
+
+    /** 💾 پاشەکەوتی خۆکار: هەر کاتێک خانەیەک دەگۆڕێت (نرخ، ژمارە، ...) دێڕەکە ڕاستەوخۆ پاشەکەوت دەبێت */
+    public function updatedRows($value, string $key): void
+    {
+        $id = (int) explode('.', $key)[0];
+        if (isset($this->rows[$id]) && $this->estimate()->isDraft()) {
+            $this->persistRow($id, app(EstimateService::class));
+        }
+    }
+
+    private function persistRow(int $id, EstimateService $s, ?string $ok = null): bool
+    {
         $data = $this->validate(collect(self::LINE_RULES)->mapWithKeys(fn ($r, $k) => ["rows.$id.$k" => $r])->all())['rows'][$id];
         $estimate = $this->estimate();
         $line = $estimate->lines->firstWhere('id', $id) ?? abort(404);
-        $this->run(fn () => $s->saveLine($this->me(), $estimate, $data, $line), 'پاشەکەوت کرا');
+
+        return $this->run(fn () => $s->saveLine($this->me(), $estimate, $data, $line), $ok);
     }
 
     public function removeLine(int $id, EstimateService $s): void
@@ -131,6 +146,12 @@ class Show extends Component
 
     public function send(string $channel, EstimateService $s): void
     {
+        // پێش ناردن، هەموو دێڕەکان پاشەکەوت دەکرێن (بۆ ئەوەی نرخێک لە بیر نەچێت)
+        foreach ($this->estimate()->isDraft() ? array_keys($this->rows) : [] as $id) {
+            if (! $this->persistRow((int) $id, $s)) {
+                return;
+            }
+        }
         $this->run(function () use ($channel, $s) {
             $result = $s->send($this->me(), $this->estimate(), $channel);
             $this->approvalUrl = $result['url'];

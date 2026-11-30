@@ -234,4 +234,24 @@ class Module5EstimateTest extends TestCase
         $this->assertSame('9647501234567', EstimateService::internationalPhone('009647501234567'));
         $this->assertNull(EstimateService::internationalPhone(null));
     }
+
+    public function test_typed_prices_are_saved_without_pressing_save_and_estimate_sends(): void
+    {
+        $s = app(EstimateService::class);
+        $e = $s->create($this->advisor, $this->vehicle);
+        $s->saveLine($this->advisor, $e, ['description' => 'ڕۆنی بریک', 'unit_price' => 0]);
+        $s->saveLine($this->advisor, $e, ['description' => 'پاتی بریکی پێشەوە', 'unit_price' => 0]);
+        [$a, $b] = $e->fresh()->lines->pluck('id')->all();
+
+        // وەک ئەوەی ڕاوێژکار نرخ دەنووسێت و 💾 دانەگرێت، ڕاستەوخۆ «📱 ئەپ» دادەگرێت
+        Livewire::actingAs($this->advisor)->test(EstimateShow::class, ['estimate' => $e])
+            ->set("rows.$a.unit_price", 11000)
+            ->set("rows.$b.unit_price", 10000)
+            ->call('send', 'app')
+            ->assertHasNoErrors();
+
+        $fresh = $e->fresh();
+        $this->assertSame('sent', $fresh->status);
+        $this->assertEquals(21000, (float) $fresh->grand_total);
+    }
 }
