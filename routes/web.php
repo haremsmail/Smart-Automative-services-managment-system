@@ -22,6 +22,8 @@ use App\Livewire\Inventory\PartShow as InventoryPartShow;
 use App\Livewire\Inventory\PurchaseOrders as InventoryPurchaseOrders;
 use App\Livewire\Inventory\Reorder as InventoryReorder;
 use App\Livewire\Inventory\Suppliers as InventorySuppliers;
+use App\Livewire\Admin\Backups as AdminBackups;
+use App\Http\Controllers\BackupDownloadController;
 use App\Livewire\Sales\Pos as SalesPos;
 use App\Livewire\Sales\Invoices as SalesInvoices;
 use App\Livewire\Sales\InvoiceShow as SalesInvoiceShow;
@@ -113,6 +115,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/branches', BranchesIndex::class)->name('branches.index')->middleware('can:branches.manage');
 
+    // 💾 پاشەکەوت (تەنها بەڕێوەبەر)
+    Route::get('/admin/backups', AdminBackups::class)->name('backups.index')->middleware('can:backups.manage');
+    Route::get('/admin/backups/{name}/download', BackupDownloadController::class)->name('backups.download')->where('name', '\d{4}-\d{2}-\d{2}_\d{6}')->middleware(['can:backups.manage', 'throttle:10,1']);
     Route::get('/audit', AuditIndex::class)->name('audit.index')->middleware('can:audit.view');
 
     // مۆدیوڵی ٢: کڕیار و ئۆتۆمبێل

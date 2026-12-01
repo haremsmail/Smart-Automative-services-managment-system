@@ -21,6 +21,7 @@ return [
         ],
         'audit' => [
             'audit.view' => 'بینینی تۆماری گۆڕانکاری',
+            'backups.manage' => 'پاشەکەوت (Backup) و داگرتنی داتابەیس',
         ],
         'customers' => [
             'customers.view' => 'بینینی کڕیاران',

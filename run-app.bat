@@ -106,6 +106,8 @@ ping -n 3 127.0.0.1 >nul
 goto wait_db
 :db_ok
 echo       OK
+echo       Daily backup (only if none in the last 24 hours) ...
+php "%ROOT%artisan" backup:run --daily
 
 REM ------------------------------------------------------------
 :start_server
