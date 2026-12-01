@@ -40,7 +40,7 @@ class Backups extends Component
 
         return view('livewire.admin.backups', [
             'backups' => $list,
-            'copyTo' => config('backup.copy_to'),
+            'copyTo' => $backup->copyTargets(),
             'keep' => $backup->keep(),
             'last' => $list->first(),
         ]);

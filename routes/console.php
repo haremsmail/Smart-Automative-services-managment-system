@@ -39,7 +39,12 @@ Artisan::command('backup:run {--daily : Skip if a backup from the last 24 hours 
         return;
     }
     $this->info('✅ پاشەکەوت: '.$m['name'].' · '.count($m['tables']).' خشتە · '.$m['rows'].' دێڕ · '.$m['files'].' فایل · '.round($m['size'] / 1024).' KB');
-    $this->line($m['copied_to'] ? '📁 کۆپی: '.$m['copied_to'] : '⚠️ BACKUP_COPY_TO دانەنراوە: تەنها لەسەر ئەم دیسکە پاشەکەوت کرا.');
+    foreach ($m['copied_to'] as $copy) {
+        $this->line('📁 کۆپی: '.$copy);
+    }
+    if (! $m['copied_to']) {
+        $this->warn('⚠️ هیچ کۆپییەکی دووەم نییە (BACKUP_COPY_TO): تەنها لەسەر ئەم دیسکە پاشەکەوت کرا.');
+    }
 })->purpose('Back up the database and uploaded files');
 
 Artisan::command('backup:list', function (App\Services\BackupService $backup) {

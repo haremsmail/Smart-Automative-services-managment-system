@@ -26,13 +26,14 @@ class BackupTest extends TestCase
     {
         parent::setUp();
         $this->dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'am-backup-test-'.uniqid();
-        config(['backup.path' => $this->dir, 'backup.copy_to' => $this->dir.'-copy', 'backup.keep' => 3]);
+        config(['backup.path' => $this->dir, 'backup.copy_to' => $this->dir.'-copy ; '.$this->dir.'-cloud', 'backup.keep' => 3]);
     }
 
     protected function tearDown(): void
     {
         File::deleteDirectory($this->dir);
         File::deleteDirectory($this->dir.'-copy');
+        File::deleteDirectory($this->dir.'-cloud');
         parent::tearDown();
     }
 
@@ -46,7 +47,8 @@ class BackupTest extends TestCase
         $m = $backup->run();
         $this->assertSame(1, $m['tables']['customers']);
         $this->assertFileExists($this->dir.'/'.$m['name'].'/database.sql.gz');
-        $this->assertNotNull($m['copied_to']);                            // 📁 کۆپی بۆ شوێنی دووەم
+        $this->assertCount(2, $m['copied_to']);                           // 📁 کۆپی بۆ دوو شوێن (وەک D: و OneDrive)
+        $this->assertFileExists($this->dir.'-cloud/'.$m['name'].'/database.sql.gz');
         $this->assertTrue($backup->list()->first()['healthy']);
 
         // 💥 کارەسات: داتا دەسڕێتەوە و دەگۆڕێت

@@ -27,7 +27,11 @@
         </div>
         <div @class(['rounded-2xl border p-4', 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900' => $copyTo, 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' => ! $copyTo])>
             <div class="text-xs text-slate-500">📁 {{ __('کۆپی دووەم') }}</div>
-            <div class="truncate font-mono text-sm font-bold" dir="ltr">{{ $copyTo ?: __('دانەنراوە (BACKUP_COPY_TO)') }}</div>
+            @forelse ($copyTo as $target)
+                <div class="truncate font-mono text-xs font-bold" dir="ltr" title="{{ $target }}">{{ str_contains(strtolower($target), 'onedrive') ? '☁️' : '💽' }} {{ $target }}</div>
+            @empty
+                <div class="font-mono text-sm font-bold">{{ __('دانەنراوە (BACKUP_COPY_TO)') }}</div>
+            @endforelse
         </div>
     </div>
 

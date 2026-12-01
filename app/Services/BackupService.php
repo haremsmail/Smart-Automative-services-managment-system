@@ -229,26 +229,31 @@ class BackupService
         return count(File::allFiles($to));
     }
 
-    /** 🚚 کۆپی بۆ شوێنێکی تر (دیسکێکی تر / Google Drive / فلاش) */
-    private function copyOffsite(string $dir, string $name): ?string
+    /** 📁 شوێنەکانی کۆپی: BACKUP_COPY_TO دەتوانێت چەند شوێنێک بێت بە ; جیاکراوە (وەک D:/... ; OneDrive) */
+    public function copyTargets(): array
     {
-        $target = trim((string) config('backup.copy_to'));
-        if ($target === '') {
-            return null;
-        }
-        try {
-            $dest = rtrim($target, '\\/').DIRECTORY_SEPARATOR.$name;
-            File::ensureDirectoryExists($dest);
-            File::copyDirectory($dir, $dest);
-            // هەمان یاسای سڕینەوەی کۆنەکان لەوێش
-            collect(File::directories($target))->sortDesc()->slice($this->keep())->each(fn ($d) => File::deleteDirectory($d));
+        return collect(explode(';', (string) config('backup.copy_to')))
+            ->map(fn ($t) => trim($t))->filter()->values()->all();
+    }
 
-            return $dest;
-        } catch (\Throwable $e) {
-            report($e);
-
-            return null; // پاشەکەوتی سەرەکی هەر سەلامەتە
+    /** 🚚 کۆپی بۆ هەموو شوێنەکانی تر (دیسکێکی تر، OneDrive، Google Drive، فلاش) ⬅️ ئەو شوێنانەی سەرکەوتن */
+    private function copyOffsite(string $dir, string $name): array
+    {
+        $done = [];
+        foreach ($this->copyTargets() as $target) {
+            try {
+                $dest = rtrim($target, '\\/').DIRECTORY_SEPARATOR.$name;
+                File::ensureDirectoryExists($dest);
+                File::copyDirectory($dir, $dest);
+                // هەمان یاسای سڕینەوەی کۆنەکان لەوێش
+                collect(File::directories($target))->sortDesc()->slice($this->keep())->each(fn ($d) => File::deleteDirectory($d));
+                $done[] = $dest;
+            } catch (\Throwable $e) {
+                report($e); // شوێنێک کار نەکرد (وەک فلاش لابراوە): شوێنەکانی تر و پاشەکەوتی سەرەکی هەر سەلامەتن
+            }
         }
+
+        return $done;
     }
 
     private function prune(): void
