@@ -118,6 +118,17 @@ class PushNotificationTest extends TestCase
         $this->assertNotNull($n->fresh()->pushed_at);
     }
 
+    public function test_message_without_extra_data_sends_data_as_an_object_not_a_list(): void
+    {
+        $this->fakeFirebase();
+        $user = $this->appCustomer();
+        DeviceToken::create(['user_id' => $user->id, 'token' => str_repeat('e', 40)]);
+
+        $this->assertSame(1, app(PushService::class)->toUser($user, 'تاقیکردنەوە', 'سڵاو'));   // وەک php artisan push:test
+
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'messages:send') && str_contains($r->body(), '"data":{}'));
+    }
+
     public function test_uninstalled_app_token_is_removed(): void
     {
         $this->fakeFirebase(fn () => Http::response(['error' => ['status' => 'NOT_FOUND', 'message' => 'Requested entity was not found.']], 404));

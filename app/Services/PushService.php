@@ -79,7 +79,8 @@ class PushService
                     'message' => [
                         'token' => $device->token,
                         'notification' => ['title' => mb_substr($title, 0, 120), 'body' => mb_substr(strip_tags($body), 0, 400)],
-                        'data' => array_map('strval', $data), // FCM تەنها دەقی قبووڵ دەکات
+                        // FCM تەنها دەقی قبووڵ دەکات. (object) بۆ ئەوەی هەرگیز وەک لیستی بەتاڵ [] نەنێردرێت، بەڵکو {}
+                        'data' => (object) array_map('strval', $data),
                         'android' => ['priority' => 'high', 'notification' => ['sound' => 'default']],
                     ],
                 ]);
