@@ -1,4 +1,5 @@
 import 'package:automaster_customer/core/api_client.dart';
+import 'package:automaster_customer/core/i18n.dart';
 import 'package:automaster_customer/core/token_storage.dart';
 import 'package:automaster_customer/data/api_service.dart';
 import 'package:automaster_customer/screens/auth/auth_header.dart';
@@ -13,7 +14,11 @@ void main() {
     final tokens = TokenStorage();
     final api = ApiService(ApiClient(tokens));
     return MultiProvider(
-      providers: [Provider.value(value: api), ChangeNotifierProvider(create: (_) => Session(tokens, api))],
+      providers: [
+        Provider.value(value: api),
+        ChangeNotifierProvider(create: (_) => I18n()), // 🌍 دوگمەی زمان لە شاشەی چوونەژوورەوە پێویستی پێیەتی
+        ChangeNotifierProvider(create: (_) => Session(tokens, api)),
+      ],
       child: MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: child)),
     );
   }
