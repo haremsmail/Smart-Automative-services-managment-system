@@ -113,8 +113,8 @@ class PushNotificationTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'fcm.googleapis.com/v1/projects/automaster-test/messages:send')
             && $r['message']['token'] === str_repeat('c', 40)
             && $r['message']['notification']['title'] === 'ئۆتۆمبێلەکەت ئامادەیە ✅'
-            && $r['message']['data']['type'] === 'work_order'
-            && $r['message']['data']['ref_id'] === '7');
+            && json_decode($r->body(), true)['message']['data']['type'] === 'work_order'
+            && json_decode($r->body(), true)['message']['data']['ref_id'] === '7');
         $this->assertNotNull($n->fresh()->pushed_at);
     }
 
