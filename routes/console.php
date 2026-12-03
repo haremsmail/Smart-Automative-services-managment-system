@@ -63,3 +63,32 @@ Artisan::command('backup:restore {name} {--force}', function (App\Services\Backu
 })->purpose('Restore a backup (makes a safety backup first)');
 
 Illuminate\Support\Facades\Schedule::command('backup:run --daily')->dailyAt('02:00');
+
+/*
+| 🔔 تاقیکردنەوەی Firebase: ئاگادارکردنەوەیەکی تاقیکردنەوە بنێرە بۆ مۆبایلی کڕیارێک
+|   php artisan push:test 07501234558
+| (کڕیار دەبێت یەک جار لە ئەپەوە چووبێتە ژوورەوە، تا ناونیشانی مۆبایلەکەی تۆمار بووبێت)
+*/
+Artisan::command('push:test {phone : ژمارەی مۆبایلی کڕیار}', function (App\Services\PushService $push) {
+    if (! $push->enabled()) {
+        $this->error('Firebase ڕێکنەخراوە: FIREBASE_CREDENTIALS لە .env بپشکنە.');
+
+        return 1;
+    }
+    $user = App\Models\User::where('phone', $this->argument('phone'))->first();
+    if (! $user) {
+        $this->error('ئەم ژمارەیە هەژماری ئەپی نییە.');
+
+        return 1;
+    }
+    $devices = App\Models\DeviceToken::where('user_id', $user->id)->count();
+    if ($devices === 0) {
+        $this->error('هیچ مۆبایلێک تۆمار نەکراوە: ئەپ بکەرەوە، بچۆ ژوورەوە و «Allow» ی ئاگادارکردنەوە دابگرە.');
+
+        return 1;
+    }
+    $sent = $push->toUser($user, '🔔 تاقیکردنەوەی AutoMaster', 'ئەگەر ئەمە دەبینیت، Firebase بە دروستی کار دەکات ✅');
+    $sent > 0 ? $this->info("✅ نێردرا بۆ {$sent} مۆبایل. مۆبایلەکەت تەماشا بکە 📳") : $this->error('❌ نەگەیشت. storage/logs/laravel.log بپشکنە.');
+
+    return $sent > 0 ? 0 : 1;
+})->purpose('Send a test push notification to a customer phone');
