@@ -41,6 +41,8 @@ class ApiClient {
 
   Future<dynamic> put(String path, Map<String, dynamic> body) => _send('PUT', path, body: body);
 
+  Future<dynamic> delete(String path, [Map<String, dynamic>? body]) => _send('DELETE', path, body: body);
+
   Future<dynamic> _send(String method, String path, {Map<String, dynamic>? body, Map<String, dynamic>? query}) async {
     final uri = Uri.parse('${AppConfig.apiUrl}$path').replace(queryParameters: query);
     final token = await tokens.read();

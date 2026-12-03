@@ -107,12 +107,25 @@ class RepairRequestService
             'accepted_at' => $request->accepted_at ?? now(),
             'handled_by' => $request->handled_by ?? $actor->id,
         ], ['technician' => $chosen['user']->name, 'score' => $chosen['score']]);
+
+        $this->notifyCustomer($actor, $request, '🚗 وەستا لە ڕێگادایە', 'وەستا '.explode(' ', trim($chosen['user']->name))[0].' بەرەو شوێنەکەت دێت. لە ئەپ شوێنەکەی ببینە.');
     }
 
     /** وەستا گەیشت. ڕاوێژکار یان خودی ئەو وەستایەی نێردراوە دەتوانێت دایبنێت. */
     public function markArrived(User $actor, RepairRequest $request): void
     {
         $this->move($actor, $request, 'arrived', ['arrived_at' => now()], allowAssignedTechnician: true);
+        $this->notifyCustomer($actor, $request, '📍 وەستا گەیشت', 'وەستاکە گەیشتە شوێنی ئۆتۆمبێلەکەت.');
+    }
+
+    /** 🔔 ئاگادارکردنەوە بۆ ئەپی کڕیار (+ Push ئەگەر Firebase ڕێکخرابێت) */
+    private function notifyCustomer(User $actor, RepairRequest $request, string $title, string $body): void
+    {
+        \App\Models\CustomerNotification::create([
+            'customer_id' => $request->customer_id, 'user_id' => $actor->id, 'channel' => 'system',
+            'type' => 'repair_request', 'ref_id' => $request->id,
+            'title' => $title, 'body' => $body, 'status' => 'sent', 'sent_at' => now(),
+        ]);
     }
 
     // ------------------------------------------------------------------ 📡 شوێنی ڕاستەوخۆی وەستا

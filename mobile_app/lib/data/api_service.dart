@@ -159,6 +159,15 @@ class ApiService {
   /// 🧾 M8: پسوولەکانم
   Future<List<CustomerInvoice>> invoices() async => _list(await client.get('/invoices'), CustomerInvoice.fromJson);
 
+  // ------------------------------------------------------------ 🔔 Firebase (Push)
+
+  /// ناونیشانی Firebase ی ئەم مۆبایلە دەنێرێت بۆ سێرڤەر، تا ئاگادارکردنەوەی بۆ بنێرێت
+  Future<void> registerDevice(String token, String platform) =>
+      client.post('/device-token', {'token': token, 'platform': platform});
+
+  /// پێش دەرچوون: ئیتر ئاگادارکردنەوە بۆ ئەم مۆبایلە نەنێرە
+  Future<void> unregisterDevice(String token) => client.delete('/device-token', {'token': token});
+
   Future<Estimate> estimate(int id) async => Estimate.fromJson((await client.get('/estimates/$id'))['data']);
 
   /// decisions: {lineId: 'approved' | 'declined'}

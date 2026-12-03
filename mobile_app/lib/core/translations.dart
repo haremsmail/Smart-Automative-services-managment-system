@@ -350,4 +350,7 @@ const Map<String, Map<String, String>> translations = {
   'پارەدانت دواکەوتووە': {'ar': 'دفعتك متأخرة', 'en': 'Your payment is overdue'},
   'قەرزی ماوە': {'ar': 'الرصيد المستحق', 'en': 'Outstanding balance'},
   'ماوە': {'ar': 'المتبقي', 'en': 'Remaining'},
+
+  // ------------------------------------------------------------ 🔔 Push
+  'بینین': {'ar': 'عرض', 'en': 'View'},
 };

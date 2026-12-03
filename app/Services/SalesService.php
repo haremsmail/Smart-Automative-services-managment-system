@@ -411,6 +411,7 @@ class SalesService
             if ($customer) {
                 CustomerNotification::create([
                     'customer_id' => $customer->id, 'user_id' => $actor->id, 'channel' => 'system',
+                    'type' => 'invoice', 'ref_id' => $invoice->id,
                     'title' => __('پسوولەی چاککردنەوە 🧾'),
                     'body' => $invoice->invoice_number.' · '.number_format((float) $invoice->grand_total).' '.__('د.ع'),
                     'status' => 'sent', 'sent_at' => now(),

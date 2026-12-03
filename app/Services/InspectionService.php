@@ -186,6 +186,8 @@ class InspectionService
             'customer_id' => $inspection->customer_id,
             'user_id' => $actor->id,
             'channel' => $channel === 'app' ? 'system' : 'whatsapp',
+            'type' => 'inspection',
+            'ref_id' => $inspection->id,
             'title' => 'ڕاپۆرتی تەندروستی ئۆتۆمبێلەکەت ئامادەیە 🔍',
             'body' => "{$inspection->vehicle?->plate_number}: نمرەی تەندروستی {$inspection->health_score}/100. {$url}",
             // WhatsApp: ڕاوێژکار خۆی Send دادەگرێت ← تا ئەو کاتە «queued»

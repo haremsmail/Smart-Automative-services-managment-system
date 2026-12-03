@@ -38,6 +38,12 @@ android {
     }
 }
 
+// 🔔 Firebase (Push): تەنها ئەگەر google-services.json هەبێت.
+// بەبێ ئەو (وەک GitHub Actions) ئەپ هەر دروست دەبێت، بەڵام بەبێ ئاگادارکردنەوەی Push.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

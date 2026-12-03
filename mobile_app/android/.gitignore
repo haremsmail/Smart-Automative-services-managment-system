@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# 🔔 Firebase config (per developer; CI builds without it)
+/app/google-services.json

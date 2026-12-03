@@ -237,6 +237,7 @@ class WorkOrderService
                 $wo->update(['status' => 'ready', 'ready_at' => now()]);
                 CustomerNotification::create([
                     'customer_id' => $wo->customer_id, 'user_id' => $actor->id, 'channel' => 'system',
+                    'type' => 'work_order', 'ref_id' => $wo->id,
                     'title' => 'ئۆتۆمبێلەکەت ئامادەیە ✅',
                     'body' => "{$wo->vehicle?->plate_number}: ".__('چاککردنەوە تەواو بوو و پشکنینی کوالیتی تێپەڕی. دەتوانیت وەریبگریتەوە.'),
                     'status' => 'sent', 'sent_at' => now(),

@@ -41,4 +41,9 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
     ],
 
+    // 🔔 Firebase Cloud Messaging: کلیلی نهێنیی سێرڤەر (Service account JSON). بەبێ ئەمە، ئاگادارکردنەوە تەنها لە ناو ئەپدا دەردەکەوێت.
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', ''),
+    ],
+
 ];

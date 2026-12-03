@@ -172,6 +172,8 @@ class EstimateService
             'customer_id' => $estimate->customer_id,
             'user_id' => $actor->id,
             'channel' => $channel === 'app' ? 'system' : $channel,
+            'type' => 'estimate',
+            'ref_id' => $estimate->id,
             'title' => 'داوای پەسەندکردن: '.$estimate->estimate_number,
             'body' => $text,
             // WhatsApp / SMS: ڕاوێژکار خۆی دەینێرێت ← «queued» تا ئەو کاتە

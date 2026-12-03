@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
 import 'core/i18n.dart';
+import 'core/push.dart';
 import 'core/theme.dart';
 import 'core/token_storage.dart';
 import 'data/api_service.dart';
@@ -20,6 +21,9 @@ Future<void> main() async {
   // 🌍 زمانی هەڵگیراو پێش کردنەوەی یەکەم شاشە
   final i18n = I18n();
   await i18n.load();
+
+  // 🔔 Firebase (ئاگادارکردنەوەی Push). ئەگەر ڕێکنەخرابێت، ئەپ هەر کار دەکات.
+  await PushNotifications.instance.init();
 
   final tokens = TokenStorage();
   //auayan waku balgay chuna zhurauary kryaryar
@@ -49,6 +53,8 @@ class AutoMasterApp extends StatelessWidget {
         key: ValueKey(lang),
         title: 'AutoMaster',
         debugShowCheckedModeBanner: false,
+        navigatorKey: PushNotifications.instance.navigatorKey, // 🔔 بۆ کردنەوەی شاشە لە ئاگادارکردنەوەوە
+        scaffoldMessengerKey: PushNotifications.instance.messengerKey,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.system,
