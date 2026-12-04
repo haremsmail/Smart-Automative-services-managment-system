@@ -10,7 +10,7 @@ class ServiceCatalog extends Model
 
     protected $fillable = [
         'category', 'skill', 'required_bay_type', 'name', 'description',
-        'standard_hours', 'base_price', 'is_active',
+        'standard_hours', 'base_price', 'is_active', 'warranty_months', 'warranty_km',
     ];
 
     protected function casts(): array

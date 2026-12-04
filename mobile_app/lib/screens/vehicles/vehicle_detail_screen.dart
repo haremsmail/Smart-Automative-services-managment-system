@@ -6,6 +6,7 @@ import '../../core/i18n.dart';
 import '../../data/api_service.dart';
 import '../../models/models.dart';
 import '../../widgets/ui.dart';
+import 'vehicle_care_card.dart';
 import 'vehicle_form_screen.dart';
 
 /// 🚗 وردەکاری ئۆتۆمبێل + 🔧 مێژووی دیجیتاڵی چاککردنەوە (Timeline)
@@ -20,6 +21,7 @@ class VehicleDetailScreen extends StatefulWidget {
 class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   late Vehicle _vehicle = widget.vehicle;
   late Future<List<HistoryItem>> _history = context.read<ApiService>().history(_vehicle.id);
+  final _careKey = GlobalKey<VehicleCareCardState>();
 
   static Map<String, (String, String, Color)> get _types => {
     'work_order': ('🔧', tr('کارنامە'), Color(0xFF2563EB)),
@@ -44,7 +46,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           setState(() => _history = context.read<ApiService>().history(v.id));
-          await _history;
+          await Future.wait([_history, if (_careKey.currentState != null) _careKey.currentState!.reload()]);
         },
         child: ListView(padding: const EdgeInsets.all(20), children: [
           Card(
@@ -70,6 +72,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               ]),
             ),
           ),
+          VehicleCareCard(key: _careKey, vehicleId: v.id), // 🛡️📡 گەرەنتی، کێشە و چاککردنەوەی داهاتوو
           const SizedBox(height: 20),
           SectionTitle(tr('🔧 مێژووی چاککردنەوە')),
           FutureBuilder(

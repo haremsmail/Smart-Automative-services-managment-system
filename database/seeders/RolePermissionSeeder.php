@@ -37,18 +37,22 @@ class RolePermissionSeeder extends Seeder
                 'estimates.view', 'estimates.manage',
                 'workorders.view', 'workorders.manage', 'qc.perform', 'inventory.view',
                 'sales.view', 'sales.create', 'payments.create',
+                'warranty.view', 'warranty.manage', 'iot.view', 'iot.manage',
             ]],
             'technician' => ['display_name' => 'وەستا', 'permissions' => [
                 'vehicles.view', 'appointments.view', 'repair_requests.view',
                 'inspections.view', 'inspections.perform',
                 'workorders.view', 'jobs.work', 'inventory.view',
+                'warranty.view', 'iot.view', 'iot.manage', 'equipment.manage',
             ]],
             'storekeeper' => ['display_name' => 'کۆگادار', 'permissions' => [
                 'inventory.view', 'inventory.manage', 'purchasing.manage', 'workorders.view', 'vehicles.view',
+                'warranty.view', 'warranty.manage', 'equipment.manage',
             ]],
             'cashier' => ['display_name' => 'کاشێر', 'permissions' => [
                 'payments.create', 'pos.open_session', 'sales.view', 'sales.create', 'inventory.view',
                 'customers.view', 'customers.create', 'vehicles.view', 'appointments.view',
+                'warranty.view', 'expenses.manage',
             ]],
             'customer' => ['display_name' => 'کڕیار', 'permissions' => []],
         ];

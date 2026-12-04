@@ -82,6 +82,8 @@
                 <div><label class="text-xs text-slate-500">🚚 {{ __('دابینکەر') }}</label><select wire:model="price.supplier" class="{{ $input }} w-full"><option value="">—</option>@foreach ($suppliers as $s) <option value="{{ $s->id }}">{{ $s->name }}</option> @endforeach</select></div>
                 <div><label class="text-xs text-slate-500">{{ __('کەمترین ئاست') }}</label><input type="number" min="0" wire:model="price.min" class="{{ $input }} w-full"></div>
                 <div><label class="text-xs text-slate-500">{{ __('بڕی داواکردن') }}</label><input type="number" min="1" wire:model="price.reorder" class="{{ $input }} w-full"></div>
+                <div><label class="text-xs text-slate-500">🛡️ {{ __('گەرەنتی (مانگ)') }}</label><input type="number" min="0" max="120" wire:model="price.w_months" placeholder="0" class="{{ $input }} w-full"></div>
+                <div><label class="text-xs text-slate-500">🛡️ {{ __('گەرەنتی (کم)') }}</label><input type="number" min="0" wire:model="price.w_km" placeholder="{{ __('بێ سنوور') }}" class="{{ $input }} w-full"></div>
                 @php $margin = (float) $part->selling_price > 0 ? round(((float) $part->selling_price - (float) $part->cost_price) / (float) $part->selling_price * 100, 1) : 0; @endphp
                 <div class="flex items-center gap-3 sm:col-span-3">
                     <span class="text-sm text-slate-500">📈 {{ __('ڕێژەی قازانج') }}: <b class="{{ $margin >= 20 ? 'text-emerald-600' : 'text-amber-600' }}">{{ $margin }}%</b></span>

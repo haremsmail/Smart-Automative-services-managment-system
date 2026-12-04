@@ -33,7 +33,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'branch_id', 'name', 'email', 'phone',
-        'password', 'hourly_rate', 'status', 'avatar',
+        'password', 'hourly_rate', 'status', 'avatar', 'commission_rate',
     ];
 
     protected $hidden = [

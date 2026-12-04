@@ -35,7 +35,7 @@ class PartShow extends Component
         $this->authorize('inventory.view');
         $this->partId = $part->id;
         $this->warehouseId = $inv->defaultWarehouse(auth()->user()->branch_id)->id;
-        $this->price = ['cost' => (string) (float) $part->cost_price, 'sell' => (string) (float) $part->selling_price, 'wholesale' => $part->wholesale_price !== null ? (string) (float) $part->wholesale_price : '', 'supplier' => $part->preferred_supplier_id, 'min' => (string) (float) $part->min_stock_level, 'reorder' => (string) (float) $part->reorder_quantity];
+        $this->price = ['cost' => (string) (float) $part->cost_price, 'sell' => (string) (float) $part->selling_price, 'wholesale' => $part->wholesale_price !== null ? (string) (float) $part->wholesale_price : '', 'supplier' => $part->preferred_supplier_id, 'min' => (string) (float) $part->min_stock_level, 'reorder' => (string) (float) $part->reorder_quantity, 'w_months' => (string) $part->warranty_months, 'w_km' => (string) ($part->warranty_km ?? '')];
         $this->bins = $part->stockLevels()->pluck('bin_location', 'warehouse_id')->map(fn ($b) => (string) $b)->all();
     }
 
@@ -92,12 +92,15 @@ class PartShow extends Component
             'price.supplier' => 'nullable|exists:suppliers,id',
             'price.min' => 'required|numeric|min:0',
             'price.reorder' => 'required|numeric|min:1',
+            'price.w_months' => 'nullable|integer|min:0|max:120',
+            'price.w_km' => 'nullable|integer|min:0|max:500000',
         ])['price'];
         $part = Part::findOrFail($this->partId);
-        $old = $part->only(['cost_price', 'selling_price', 'wholesale_price', 'preferred_supplier_id', 'min_stock_level', 'reorder_quantity']);
+        $old = $part->only(['cost_price', 'selling_price', 'wholesale_price', 'preferred_supplier_id', 'min_stock_level', 'reorder_quantity', 'warranty_months', 'warranty_km']);
         $part->update([
             'cost_price' => $d['cost'], 'selling_price' => $d['sell'], 'wholesale_price' => $d['wholesale'] === '' ? null : $d['wholesale'],
             'preferred_supplier_id' => $d['supplier'] ?: null, 'min_stock_level' => $d['min'], 'reorder_quantity' => $d['reorder'],
+            'warranty_months' => (int) ($d['w_months'] ?: 0), 'warranty_km' => $d['w_km'] ?: null, // 🛡️ M10
         ]);
         app(\App\Services\AuditService::class)->record($this->me(), 'part.prices_updated', $part, $old, $part->only(array_keys($old)));
         $this->dispatch('flash', message: __('💰 نرخەکان پاشەکەوت کران'), type: 'ok');

@@ -73,6 +73,10 @@ class ApiService {
   Future<List<HistoryItem>> history(int vehicleId) async =>
       _list(await client.get('/vehicles/$vehicleId/history'), HistoryItem.fromJson);
 
+  /// 🛡️📡 M10/M11: گەرەنتی، کۆدی کێشە و چاککردنەوەی داهاتوو
+  Future<Map<String, dynamic>> vehicleCare(int vehicleId) async =>
+      (await client.get('/vehicles/$vehicleId/care'))['data'] as Map<String, dynamic>;
+
   // ------------------------------------------------------------ 📋 گشتی
 
   Future<List<Branch>> branches() async => _list(await client.get('/branches'), Branch.fromJson);

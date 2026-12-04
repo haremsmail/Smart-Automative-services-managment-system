@@ -337,6 +337,7 @@ class SalesService
                 }
             }
             $invoice->update(['status' => 'void', 'voided_at' => now(), 'void_reason' => trim($reason), 'paid_amount' => 0]);
+            app(WarrantyService::class)->voidForInvoice($invoice); // 🛡️ گەرەنتییەکانیشی هەڵدەوەشێنەوە
             $this->audit->record($actor, 'invoice.voided', $invoice, [], ['reason' => $reason, 'total' => (float) $invoice->grand_total]);
         });
     }
@@ -417,6 +418,8 @@ class SalesService
                     'status' => 'sent', 'sent_at' => now(),
                 ]);
             }
+            // 🛡️ M10: گەرەنتی خۆکار بۆ ئەو پارچە و خزمەتگوزارییانەی ماوەی گەرەنتییان هەیە
+            app(WarrantyService::class)->createFromInvoice($invoice->fresh(), $actor);
             $this->audit->record($actor, 'invoice.created', $invoice, [], ['work_order' => $wo->wo_number, 'total' => (float) $invoice->grand_total]);
 
             return $invoice;

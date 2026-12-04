@@ -125,6 +125,38 @@
         </div>
     @endif
 
+    {{-- 🛡️📡 M10/M11: گەرەنتی، کۆدی کێشە و چاککردنەوەی داهاتوو --}}
+    @if ($care['warranties']->isNotEmpty() || $care['codes']->isNotEmpty() || $care['reminders']->isNotEmpty())
+        <div class="grid gap-4 md:grid-cols-3">
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">🛡️ {{ __('گەرەنتی') }} <span class="text-xs font-normal text-slate-400">({{ $care['warranties']->count() }})</span></div>
+                @forelse ($care['warranties'] as $w)
+                    @php [$ok, $why] = $w->check(); @endphp
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800">{{ $ok ? '✅' : '⛔' }} <b>{{ $w->description }}</b><div class="text-slate-500">{{ $why }}@if ($w->endMileage()) · {{ number_format($w->endMileage()) }} {{ __('کم') }}@endif</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">—</div>
+                @endforelse
+                @can('warranty.view')<a href="{{ route('warranties.index', ['q' => $vehicle->plate_number]) }}" class="mt-2 inline-block text-xs font-bold text-blue-600">{{ __('بەڕێوەبردن') }} ←</a>@endcan
+            </div>
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">📡 {{ __('کۆدی کێشەی چالاک') }} <span class="text-xs font-normal text-slate-400">({{ $care['codes']->count() }})</span></div>
+                @forelse ($care['codes'] as $d)
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800"><span class="rounded bg-slate-900 px-1.5 font-mono text-white">{{ $d->dtc_code }}</span> <span @class(['font-bold text-rose-600' => $d->isUrgent()])>{{ $d->severityLabel() }}</span><div class="text-slate-500">{{ __($d->description) }}</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">{{ __('هیچ کێشەیەک نییە') }} 👍</div>
+                @endforelse
+            </div>
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">⏰ {{ __('چاککردنەوەی داهاتوو') }}</div>
+                @forelse ($care['reminders'] as $r)
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800"><b>{{ __($r->service_type) }}</b><div @class(['text-slate-500', 'font-bold text-rose-600' => $r->due_date?->isPast()])>{{ $r->due_date?->format('Y-m-d') }}@if ($r->due_mileage) · {{ number_format($r->due_mileage) }} {{ __('کم') }}@endif · {{ $r->statusLabel() }}</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">—</div>
+                @endforelse
+            </div>
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Digital Repair History --}}
         <div class="{{ $card }} lg:col-span-2">

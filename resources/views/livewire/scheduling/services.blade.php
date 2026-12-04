@@ -54,6 +54,15 @@
                     <input type="number" min="0" step="250" wire:model="base_price" dir="ltr" class="{{ $input }}">
                     @error('base_price') <p class="{{ $error }}">{{ $message }}</p> @enderror
                 </div>
+                <div>
+                    <label class="{{ $label }}">🛡️ {{ __('گەرەنتی (مانگ)') }}</label>
+                    <input type="number" min="0" max="120" wire:model="warranty_months" dir="ltr" class="{{ $input }}">
+                    @error('warranty_months') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="{{ $label }}">🛡️ {{ __('گەرەنتی (کم)') }}</label>
+                    <input type="number" min="0" wire:model="warranty_km" dir="ltr" placeholder="{{ __('بێ سنوور') }}" class="{{ $input }}">
+                </div>
             </div>
             <div class="md:col-span-2">
                 <label class="{{ $label }}">وەسف</label>

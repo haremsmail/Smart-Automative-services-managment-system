@@ -14,7 +14,7 @@ class Part extends Model
     protected $fillable = [
         'category_id', 'preferred_supplier_id', 'sku', 'barcode', 'oem_number', 'name', 'brand',
         'description', 'image_path', 'unit', 'cost_price', 'selling_price', 'wholesale_price',
-        'min_stock_level', 'reorder_quantity', 'is_active',
+        'min_stock_level', 'reorder_quantity', 'is_active', 'warranty_months', 'warranty_km',
     ];
 
     protected function casts(): array

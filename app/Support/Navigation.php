@@ -87,6 +87,18 @@ class Navigation
             $alerts[] = ['label' => 'ڕەشنووسی فەرمانی کڕین چاوەڕێی ناردنە', 'count' => \App\Models\PurchaseOrder::where('status', 'draft')->count(), 'url' => route('inventory.purchase-orders', ['status' => 'draft']), 'tone' => 'blue', 'emoji' => '📝'];
         }
 
+        // M10: داواکاری گەرەنتی چاوەڕێی بڕیار
+        if ($user->can('warranty.manage')) {
+            $alerts[] = ['label' => 'داواکاری گەرەنتی چاوەڕێی بڕیار', 'count' => \App\Models\WarrantyClaim::whereIn('status', ['pending', 'submitted'])->count(), 'url' => route('warranties.index', ['tab' => 'claims']), 'tone' => 'amber', 'emoji' => '🛡️'];
+        }
+        // M11: کۆدی کێشەی مەترسیدار + ئامێری کاتی خزمەت هاتوو
+        if ($user->can('iot.view')) {
+            $alerts[] = ['label' => 'کۆدی کێشەی گرنگ لە ئۆتۆمبێلەکان', 'count' => \App\Models\VehicleDiagnostic::where('status', 'active')->whereIn('severity', ['high', 'critical'])->count(), 'url' => route('predictive.index', ['filter' => 'urgent']), 'tone' => 'rose', 'emoji' => '📡'];
+        }
+        if ($user->can('equipment.manage')) {
+            $alerts[] = ['label' => 'ئامێری وۆرکشۆپ کاتی خزمەتیەتی', 'count' => \App\Models\Equipment::needsService()->count(), 'url' => route('equipment.index'), 'tone' => 'amber', 'emoji' => '🏗️'];
+        }
+
         return array_values(array_filter($alerts, fn ($a) => $a['count'] > 0));
     }
 }

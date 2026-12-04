@@ -35,6 +35,12 @@ use App\Livewire\Procurement\Receive as ProcurementReceive;
 use App\Livewire\Procurement\SupplierShow as ProcurementSupplierShow;
 use App\Livewire\Procurement\SupplierPortal as ProcurementSupplierPortal;
 use App\Http\Controllers\PublicDocumentController;
+use App\Livewire\Warranty\Index as WarrantyIndex;
+use App\Livewire\Iot\Predictive as IotPredictive;
+use App\Livewire\Iot\Equipment as IotEquipment;
+use App\Livewire\Finance\Dashboard as FinanceDashboard;
+use App\Livewire\Finance\Expenses as FinanceExpenses;
+use App\Livewire\Finance\Commissions as FinanceCommissions;
 use App\Livewire\WorkOrders\Index as WorkOrdersIndex;
 use App\Livewire\WorkOrders\Show as WorkOrderShow;
 use App\Livewire\Workshop\Efficiency;
@@ -177,6 +183,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/procurement/orders/{purchaseOrder}/edit', ProcurementOrderForm::class)->name('procurement.orders.edit')->whereNumber('purchaseOrder')->middleware('can:purchasing.manage');
     Route::get('/procurement/orders/{purchaseOrder}/receive', ProcurementReceive::class)->name('procurement.orders.receive')->whereNumber('purchaseOrder')->middleware('can:inventory.manage');
     Route::get('/procurement/suppliers/{supplier}', ProcurementSupplierShow::class)->name('procurement.suppliers.show')->whereNumber('supplier')->middleware('can:inventory.view');
+
+    // 🛡️ M10: گەرەنتی و داواکارییەکان
+    Route::get('/warranties', WarrantyIndex::class)->name('warranties.index')->middleware('can:warranty.view');
+
+    // 📡 M11: چاککردنەوەی پێشبینیکراو (IoT) و ئامێرەکان
+    Route::get('/predictive', IotPredictive::class)->name('predictive.index')->middleware('can:iot.view');
+    Route::get('/equipment', IotEquipment::class)->name('equipment.index')->middleware('can:equipment.manage');
+
+    // 📊 M12: حسابات و شیکاری دارایی
+    Route::get('/finance', FinanceDashboard::class)->name('finance.dashboard')->middleware('can:finance.view');
+    Route::get('/finance/expenses', FinanceExpenses::class)->name('finance.expenses')->middleware('can:expenses.manage');
+    Route::get('/finance/commissions', FinanceCommissions::class)->name('finance.commissions')->middleware('can:commissions.manage');
 
     Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');

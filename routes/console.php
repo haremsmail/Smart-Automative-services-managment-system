@@ -92,3 +92,11 @@ Artisan::command('push:test {phone : ژمارەی مۆبایلی کڕیار}', f
 
     return $sent > 0 ? 0 : 1;
 })->purpose('Send a test push notification to a customer phone');
+
+// ⏰ M11: پێشبینی کاتی چاککردنەوە + ناردنی بیرخستنەوە بۆ مۆبایلی کڕیار (ڕۆژانە کاتژمێر ٩ی بەیانی)
+Artisan::command('maintenance:remind', function (App\Services\MaintenanceService $svc) {
+    $made = $svc->generateReminders();
+    $sent = $svc->sendDueReminders();
+    $this->info("🔮 {$made} بیرخستنەوەی نوێ · 📲 {$sent} نێردرا بۆ کڕیار");
+})->purpose('Predict next maintenance from service history and notify customers');
+Illuminate\Support\Facades\Schedule::command('maintenance:remind')->dailyAt('09:00');

@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\V1\VehicleController;
 use App\Http\Controllers\Api\V1\WorkOrderController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
+use App\Http\Controllers\Api\V1\IotController;
+use App\Http\Controllers\Api\V1\VehicleCareController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +40,9 @@ Route::prefix('v1')->group(function () {
     });
 
     // 🔐 تەنها کڕیاری هاتووە ژوورەوە (Token)
+    // 📡 M11: ئامێری IoT / OBD-II (بە کلیلی ئامێر، نەک هەژماری کڕیار)
+    Route::post('/iot/diagnostics', [IotController::class, 'diagnostics'])->middleware('throttle:120,1');
+
     Route::middleware(['auth:sanctum', 'customer', 'throttle:60,1'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -53,6 +58,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->whereNumber('vehicle');
         Route::put('/vehicles/{vehicle}', [VehicleController::class, 'update'])->whereNumber('vehicle');
         Route::get('/vehicles/{vehicle}/history', [VehicleController::class, 'history'])->whereNumber('vehicle');
+        Route::get('/vehicles/{vehicle}/care', [VehicleCareController::class, 'show'])->whereNumber('vehicle'); // 🛡️📡 M10/M11
 
         // 📅 نۆرە بۆ گەراج
         Route::get('/appointments', [AppointmentController::class, 'index']);

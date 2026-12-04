@@ -30,7 +30,7 @@ class JobCard extends Model
 
     protected $fillable = [
         'work_order_id', 'service_id', 'estimate_line_id', 'sort_order', 'technician_id',
-        'title', 'instructions', 'flat_rate_hours', 'status', 'started_at', 'actual_minutes', 'completed_at',
+        'title', 'instructions', 'flat_rate_hours', 'status', 'started_at', 'actual_minutes', 'completed_at', 'commission_payout_id',
     ];
 
     protected function casts(): array
