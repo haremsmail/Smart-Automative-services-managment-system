@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    // 🤖 M4: پشکنینی وێنە بە AI (Claude). بەبێ کلیل، سیستەمەکە بەبێ AI کار دەکات.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
+    // 🔔 Firebase Cloud Messaging: کلیلی نهێنیی سێرڤەر (Service account JSON). بەبێ ئەمە، ئاگادارکردنەوە تەنها لە ناو ئەپدا دەردەکەوێت.
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', ''),
+    ],
+
 ];

@@ -63,7 +63,8 @@ class AppointmentService
             $bay = $this->resolveBay($data['bay_id'] ?? null, $branchId, $req['bay_type'], $start, $end, $busy);
             $technicianId = $this->resolveTechnician($data['technician_id'] ?? null, $branchId, $start, $end, $req['skills'], $busy);
 
-            $isOnline = ($data['source'] ?? null) === 'online';
+            // نۆرەی کڕیار خۆی (ماڵپەڕ یان ئەپ) ← «چاوەڕێ» تا ڕاوێژکار پشتڕاستی دەکاتەوە
+            $isOnline = in_array($data['source'] ?? null, ['online', 'app'], true);
 
             $appointment = Appointment::create([
                 'public_token' => Str::random(40),
@@ -200,6 +201,17 @@ class AppointmentService
 
         $appointment->forceFill($changes)->save();
         $this->audit->record($actor, 'appointment.status', $appointment, ['status' => $old], array_filter(['status' => $status, 'reason' => $reason]));
+
+        // 🔔 کڕیار ئاگادار دەکرێتەوە کاتێک نۆرەکەی پشتڕاست دەکرێتەوە
+        if ($status === 'scheduled' && $old === 'pending' && $appointment->customer_id) {
+            \App\Models\CustomerNotification::create([
+                'customer_id' => $appointment->customer_id, 'user_id' => $actor->id, 'channel' => 'system',
+                'type' => 'appointment', 'ref_id' => $appointment->id,
+                'title' => '📅 نۆرەکەت پشتڕاستکرایەوە',
+                'body' => $appointment->scheduled_at->format('Y-m-d H:i').' · '.($appointment->reference ?? ''),
+                'status' => 'sent', 'sent_at' => now(),
+            ]);
+        }
     }
 
     /** کڕیار لە لینکی تایبەتی خۆیەوە نۆرەکەی هەڵدەوەشێنێتەوە */

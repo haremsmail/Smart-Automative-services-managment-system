@@ -168,7 +168,7 @@
         <div class="mb-3 flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">
                 📅 نۆرە چالاکەکان
-                @if ($noShows >= 2) <span class="mr-2 rounded-lg bg-rose-100 px-2 py-0.5 text-[11px] text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">⚠️ {{ $noShows }} جار نەهاتووە</span> @endif
+                @if ($noShows >= 2) <span class="ms-2 rounded-lg bg-rose-100 px-2 py-0.5 text-[11px] text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">⚠️ {{ $noShows }} جار نەهاتووە</span> @endif
             </h2>
             @if (! $customer->trashed())
                 @can('appointments.manage')
@@ -193,7 +193,7 @@
             <p class="text-xs text-slate-400">هێشتا هیچ کارنامەیەک نییە. کاتێک مۆدیوڵی کارنامە کارا بێت، سەردانەکان لێرە دەردەکەون.</p>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-right text-xs">
+                <table class="w-full text-start text-xs">
                     <thead class="text-slate-500"><tr>
                         <th class="py-2">کارنامە</th><th class="py-2">ئۆتۆمبێل</th><th class="py-2">بەروار</th><th class="py-2">دۆخ</th>
                     </tr></thead>

@@ -35,7 +35,7 @@
     <div class="grid gap-6 md:grid-cols-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">دەسەڵاتی ڕۆڵەکە</h2>
-            <ul class="list-disc pr-5 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+            <ul class="list-disc ps-5 text-xs text-slate-600 dark:text-slate-300 space-y-1">
                 @forelse ($rolePermissions as $permission)
                     <li>{{ $permission->display_name }}</li>
                 @empty

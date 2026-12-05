@@ -22,7 +22,7 @@ class ServiceBay extends Model
 
     public function typeLabel(): string
     {
-        return config("scheduling.bay_types.{$this->bay_type}") ?? $this->bay_type;
+        return __(config("scheduling.bay_types.{$this->bay_type}") ?? $this->bay_type);
     }
 
     public function branch(): BelongsTo

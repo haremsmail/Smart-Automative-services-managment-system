@@ -101,16 +101,16 @@
             {{-- Services --}}
             <div class="{{ $card }}">
                 <h2 class="mb-3 text-sm font-bold">خزمەتگوزارییەکان</h2>
-                <table class="w-full text-right text-xs">
+                <table class="w-full text-start text-xs">
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                         @foreach ($a->items as $item)
                             <tr>
                                 <td class="py-2">{{ $item->name }}</td>
                                 <td class="py-2 text-slate-500">{{ (float) $item->standard_hours }} کاتژمێر</td>
-                                <td class="py-2 text-left font-semibold">{{ number_format($item->price) }} د.ع</td>
+                                <td class="py-2 text-end font-semibold">{{ number_format($item->price) }} د.ع</td>
                             </tr>
                         @endforeach
-                        <tr class="font-bold"><td class="py-2" colspan="2">کۆی خەمڵێنراو</td><td class="py-2 text-left">{{ number_format($a->totalPrice()) }} د.ع</td></tr>
+                        <tr class="font-bold"><td class="py-2" colspan="2">کۆی خەمڵێنراو</td><td class="py-2 text-end">{{ number_format($a->totalPrice()) }} د.ع</td></tr>
                     </tbody>
                 </table>
                 @if ($a->customer_notes) <div class="mt-3 rounded-xl bg-blue-50 p-3 text-xs dark:bg-blue-950/30">💬 کڕیار: {{ $a->customer_notes }}</div> @endif

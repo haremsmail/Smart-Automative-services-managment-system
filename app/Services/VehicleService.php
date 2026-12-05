@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\RepairRequest;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Normalize;
@@ -26,7 +27,7 @@ class VehicleService
 
     public function create(User $actor, Customer $owner, array $data): Vehicle
     {
-        $this->authorize($actor, 'vehicles.create');
+        $this->authorizeOrOwner($actor, 'vehicles.create', $owner);
 
         if ($owner->trashed()) {
             throw new DomainException('ناتوانرێت ئۆتۆمبێل بۆ کڕیاری ئەرشیفکراو زیاد بکرێت.');
@@ -42,7 +43,7 @@ class VehicleService
 
     public function update(User $actor, Vehicle $vehicle, array $data): Vehicle
     {
-        $this->authorize($actor, 'vehicles.update');
+        $this->authorizeOrOwner($actor, 'vehicles.update', $vehicle->customer);
 
         if ($vehicle->trashed()) {
             throw new DomainException('ئەم ئۆتۆمبێلە ئەرشیف کراوە. پێشتر بیگەڕێنەوە.');
@@ -205,7 +206,18 @@ class VehicleService
                 'extra' => collect([$a->bay?->name, $a->technician?->name])->filter()->implode(' · ') ?: null,
             ]);
 
-        return $workOrders->concat($inspections)->concat($warranties)->concat($appointments)->sortByDesc('date')->values();
+        $roadside = RepairRequest::with('technician')->where('vehicle_id', $vehicle->id)->whereNotIn('status', ['cancelled'])->latest()->get()
+            ->map(fn ($r) => [
+                'type' => 'repair_request',
+                'date' => $r->created_at,
+                'title' => "🚨 داواکاری چاککردنەوە {$r->reference}",
+                'status' => $r->statusLabel(),
+                'mileage' => null,
+                'details' => collect([$r->issueLabel(), $r->description, $r->resolution_notes])->filter()->implode(' — '),
+                'extra' => $r->technician?->name,
+            ]);
+
+        return $workOrders->concat($inspections)->concat($warranties)->concat($appointments)->concat($roadside)->sortByDesc('date')->values();
     }
 
     private function guardMileage(Vehicle $vehicle, int $newMileage): void
@@ -243,6 +255,18 @@ class VehicleService
         }
 
         return $data;
+    }
+
+    /**
+     * ستاف بە دەسەڵات، یان کڕیار خۆی (لە ئەپی مۆبایلەوە) بۆ ئۆتۆمبێلی خۆی.
+     */
+    private function authorizeOrOwner(User $actor, string $permission, ?Customer $owner): void
+    {
+        if ($actor->isCustomer() && $owner && (int) $owner->user_id === $actor->id) {
+            return;
+        }
+
+        $this->authorize($actor, $permission);
     }
 
     private function authorize(User $actor, string $permission): void

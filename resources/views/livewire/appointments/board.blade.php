@@ -80,12 +80,12 @@
         </div>
     @else
         <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <table class="w-full min-w-[640px] table-fixed border-collapse text-right text-xs">
+            <table class="w-full min-w-[640px] table-fixed border-collapse text-start text-xs">
                 <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">
                     <tr>
                         <th class="w-16 border-b border-slate-200 px-2 py-3 text-center text-[11px] text-slate-500 dark:border-slate-700">کات</th>
                         @foreach ($bays as $bay)
-                            <th class="border-b border-r border-slate-200 px-2 py-3 dark:border-slate-700 {{ $bay->isUsable() ? '' : 'bg-amber-50 dark:bg-amber-950/30' }}">
+                            <th class="border-b border-s border-slate-200 px-2 py-3 dark:border-slate-700 {{ $bay->isUsable() ? '' : 'bg-amber-50 dark:bg-amber-950/30' }}">
                                 <div class="font-bold text-slate-800 dark:text-slate-100">{{ $bay->name }}</div>
                                 <div class="text-[10px] font-normal text-slate-400">{{ $bay->typeLabel() }} {{ $bay->isUsable() ? '' : '· 🔧' }}</div>
                             </th>
@@ -101,8 +101,8 @@
                                 @if ($cell === 'covered')
                                     @continue
                                 @elseif ($cell instanceof \App\Models\Appointment)
-                                    <td rowspan="{{ $spans[$cell->id] }}" class="border-r border-slate-100 p-1 align-top dark:border-slate-800">
-                                        <a href="{{ route('appointments.show', $cell) }}" class="block h-full rounded-lg border-r-4 p-2 text-[11px] leading-snug shadow-sm transition hover:shadow-md {{ $statusColor[$cell->status] ?? '' }}">
+                                    <td rowspan="{{ $spans[$cell->id] }}" class="border-s border-slate-100 p-1 align-top dark:border-slate-800">
+                                        <a href="{{ route('appointments.show', $cell) }}" class="block h-full rounded-lg border-s-4 p-2 text-[11px] leading-snug shadow-sm transition hover:shadow-md {{ $statusColor[$cell->status] ?? '' }}">
                                             <div class="flex items-center justify-between gap-1">
                                                 <span class="font-mono font-bold">{{ $cell->vehicle?->plate_number }}</span>
                                                 <span class="text-[10px] opacity-70">{{ $cell->scheduled_at->format('H:i') }}–{{ $cell->ends_at->format('H:i') }}</span>
@@ -113,7 +113,7 @@
                                         </a>
                                     </td>
                                 @else
-                                    <td class="border-r border-slate-100 dark:border-slate-800 {{ $bay->isUsable() ? '' : 'bg-amber-50/50 dark:bg-amber-950/10' }}">
+                                    <td class="border-s border-slate-100 dark:border-slate-800 {{ $bay->isUsable() ? '' : 'bg-amber-50/50 dark:bg-amber-950/10' }}">
                                         @if ($bay->isUsable() && $rowTime->isFuture())
                                             @can('appointments.manage')
                                                 <a href="{{ route('appointments.create', ['date' => $rowTime->toDateString(), 'time' => $rowTime->format('H:i'), 'bay' => $bay->id]) }}" class="block h-full w-full opacity-0 transition hover:bg-blue-50 hover:opacity-100 dark:hover:bg-blue-950/30">

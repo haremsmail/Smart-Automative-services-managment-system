@@ -149,6 +149,12 @@ class Show extends Component
 
         return view('livewire.vehicles.show', [
             'vehicle' => $vehicle,
+            // 🛡️📡 M10/M11: گەرەنتی چالاک، کۆدی کێشە و چاککردنەوەی داهاتوو
+            'care' => [
+                'warranties' => $vehicle->warranties()->where('status', 'active')->latest('end_date')->get(),
+                'codes' => $vehicle->diagnostics()->where('status', 'active')->latest('scanned_at')->get(),
+                'reminders' => $vehicle->reminders()->whereIn('status', ['pending', 'sent'])->orderBy('due_date')->get(),
+            ],
             'timeline' => $service->timeline($vehicle),
             'history' => $history,
             'previousOwners' => $previousOwners,

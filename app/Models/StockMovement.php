@@ -7,6 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockMovement extends Model
 {
+    /** جۆری جووڵە: ژمارەی پۆزەتیڤ = هاتنە ژوورەوە، نێگەتیڤ = دەرچوون */
+    public const TYPES = [
+        'in' => '📥 وەرگرتن (کڕین)',
+        'out' => '🔧 بەکارهێنان لە کار',
+        'adjust' => '✏️ ڕاستکردنەوەی ژمارە',
+        'return' => '↩️ گەڕاندنەوە',
+        'transfer' => '🔁 گواستنەوە',
+    ];
+
     protected $fillable = [
         'part_id', 'warehouse_id', 'movement_type', 'quantity',
         'unit_cost', 'reference_type', 'reference_id', 'notes', 'created_by'

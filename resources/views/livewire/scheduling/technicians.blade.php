@@ -38,7 +38,7 @@
             </div>
         @endif
         <div class="{{ $card }} overflow-x-auto">
-            <table class="w-full min-w-[800px] text-right text-xs">
+            <table class="w-full min-w-[800px] text-start text-xs">
                 <thead class="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                     <tr>
                         <th class="px-4 py-3 font-semibold">وەستا</th>
@@ -81,7 +81,7 @@
     {{-- ===================== شارەزایی ===================== --}}
     @if ($tab === 'skills' && $technicians->isNotEmpty())
         <div class="{{ $card }} overflow-x-auto">
-            <table class="w-full min-w-[900px] text-right text-xs">
+            <table class="w-full min-w-[900px] text-start text-xs">
                 <thead class="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                     <tr>
                         <th class="px-4 py-3 font-semibold">وەستا</th>

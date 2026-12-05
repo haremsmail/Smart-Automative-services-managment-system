@@ -19,17 +19,22 @@ class Customer extends Model
 
     protected $fillable = [
         'user_id', 'customer_type', 'full_name', 'phone',
-        'whatsapp', 'email', 'address', 'tax_number', 'credit_limit', 'notes',
+        'whatsapp', 'email', 'address', 'latitude', 'longitude', 'tax_number', 'credit_limit', 'discount_percent', 'payment_terms_days', 'notes',
     ];
 
     protected function casts(): array
     {
-        return ['credit_limit' => 'decimal:2'];
+        return ['credit_limit' => 'decimal:2', 'discount_percent' => 'decimal:2', 'payment_terms_days' => 'integer', 'latitude' => 'float', 'longitude' => 'float'];
+    }
+
+    public function repairRequests(): HasMany
+    {
+        return $this->hasMany(RepairRequest::class);
     }
 
     public function typeLabel(): string
     {
-        return self::TYPES[$this->customer_type] ?? $this->customer_type;
+        return __(self::TYPES[$this->customer_type] ?? $this->customer_type);
     }
 
     public function isCompany(): bool
@@ -65,5 +70,17 @@ class Customer extends Model
     public function reminders(): HasMany
     {
         return $this->hasMany(MaintenanceReminder::class);
+    }
+
+    /** 💳 قەرزی ماوە (هەموو پسوولە هەڵنەوەشێنراوەکان: کۆی گشتی − پارەی دراو) */
+    public function balance(): float
+    {
+        return round((float) $this->invoices()->whereNull('voided_at')->selectRaw('COALESCE(SUM(grand_total - paid_amount), 0) as b')->value('b'), 2);
+    }
+
+    /** ماوەی قەرز کە هێشتا دەتوانێت بیبات */
+    public function availableCredit(): float
+    {
+        return max(0, round((float) $this->credit_limit - $this->balance(), 2));
     }
 }

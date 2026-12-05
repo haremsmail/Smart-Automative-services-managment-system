@@ -5,6 +5,7 @@
         'work_order' => ['label' => 'کارنامە', 'dot' => 'bg-blue-500', 'badge' => 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800'],
         'inspection' => ['label' => 'پشکنین', 'dot' => 'bg-amber-500', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'],
         'warranty' => ['label' => 'گەرەنتی', 'dot' => 'bg-emerald-500', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'],
+        'repair_request' => ['label' => 'فریاکەوتن', 'dot' => 'bg-rose-500', 'badge' => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'],
         'appointment' => ['label' => 'نۆرە', 'dot' => 'bg-violet-500', 'badge' => 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800'],
     ];
 @endphp
@@ -98,7 +99,7 @@
                             <ul class="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700 dark:bg-slate-900">
                                 @foreach ($transferResults as $c)
                                     <li wire:key="t-{{ $c->id }}">
-                                        <button type="button" wire:click="pickTransferCustomer({{ $c->id }})" class="flex w-full justify-between px-4 py-2 text-right text-xs hover:bg-violet-50 dark:hover:bg-slate-800">
+                                        <button type="button" wire:click="pickTransferCustomer({{ $c->id }})" class="flex w-full justify-between px-4 py-2 text-start text-xs hover:bg-violet-50 dark:hover:bg-slate-800">
                                             <span class="font-semibold">{{ $c->full_name }}</span>
                                             <span class="font-mono text-slate-500" dir="ltr">{{ $c->phone }}</span>
                                         </button>
@@ -124,6 +125,38 @@
         </div>
     @endif
 
+    {{-- 🛡️📡 M10/M11: گەرەنتی، کۆدی کێشە و چاککردنەوەی داهاتوو --}}
+    @if ($care['warranties']->isNotEmpty() || $care['codes']->isNotEmpty() || $care['reminders']->isNotEmpty())
+        <div class="grid gap-4 md:grid-cols-3">
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">🛡️ {{ __('گەرەنتی') }} <span class="text-xs font-normal text-slate-400">({{ $care['warranties']->count() }})</span></div>
+                @forelse ($care['warranties'] as $w)
+                    @php [$ok, $why] = $w->check(); @endphp
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800">{{ $ok ? '✅' : '⛔' }} <b>{{ $w->description }}</b><div class="text-slate-500">{{ $why }}@if ($w->endMileage()) · {{ number_format($w->endMileage()) }} {{ __('کم') }}@endif</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">—</div>
+                @endforelse
+                @can('warranty.view')<a href="{{ route('warranties.index', ['q' => $vehicle->plate_number]) }}" class="mt-2 inline-block text-xs font-bold text-blue-600">{{ __('بەڕێوەبردن') }} ←</a>@endcan
+            </div>
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">📡 {{ __('کۆدی کێشەی چالاک') }} <span class="text-xs font-normal text-slate-400">({{ $care['codes']->count() }})</span></div>
+                @forelse ($care['codes'] as $d)
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800"><span class="rounded bg-slate-900 px-1.5 font-mono text-white">{{ $d->dtc_code }}</span> <span @class(['font-bold text-rose-600' => $d->isUrgent()])>{{ $d->severityLabel() }}</span><div class="text-slate-500">{{ __($d->description) }}</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">{{ __('هیچ کێشەیەک نییە') }} 👍</div>
+                @endforelse
+            </div>
+            <div class="{{ $card }}">
+                <div class="mb-2 text-sm font-bold">⏰ {{ __('چاککردنەوەی داهاتوو') }}</div>
+                @forelse ($care['reminders'] as $r)
+                    <div class="border-t border-slate-100 py-1.5 text-xs dark:border-slate-800"><b>{{ __($r->service_type) }}</b><div @class(['text-slate-500', 'font-bold text-rose-600' => $r->due_date?->isPast()])>{{ $r->due_date?->format('Y-m-d') }}@if ($r->due_mileage) · {{ number_format($r->due_mileage) }} {{ __('کم') }}@endif · {{ $r->statusLabel() }}</div></div>
+                @empty
+                    <div class="text-xs text-slate-400">—</div>
+                @endforelse
+            </div>
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
         {{-- Digital Repair History --}}
         <div class="{{ $card }} lg:col-span-2">
@@ -139,11 +172,11 @@
                     <p class="mt-1 text-[11px] text-slate-400">کارنامە، پشکنین و گەرەنتییەکان خۆکارانە لێرە دەردەکەون.</p>
                 </div>
             @else
-                <ol class="relative border-r-2 border-slate-200 pr-6 dark:border-slate-700">
+                <ol class="relative border-s-2 border-slate-200 ps-6 dark:border-slate-700">
                     @foreach ($timeline as $item)
                         @php $t = $types[$item['type']]; @endphp
                         <li class="relative mb-6 last:mb-0">
-                            <span class="absolute -right-[31px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-white dark:ring-slate-900 {{ $t['dot'] }}"></span>
+                            <span class="absolute -start-[31px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-white dark:ring-slate-900 {{ $t['dot'] }}"></span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="rounded-md border px-2 py-0.5 text-[10px] font-semibold {{ $t['badge'] }}">{{ $t['label'] }}</span>
                                 <span class="text-xs font-bold text-slate-900 dark:text-white">{{ $item['title'] }}</span>

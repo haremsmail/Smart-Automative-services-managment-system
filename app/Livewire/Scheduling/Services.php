@@ -23,6 +23,11 @@ class Services extends Component
     public string $required_bay_type = 'general';
     public string $standard_hours = '1';
     public string $base_price = '';
+
+    /** 🛡️ M10 ماوەی گەرەنتی کرێی دەست (0 = نییە) */
+    public string $warranty_months = '0';
+
+    public string $warranty_km = '';
     public string $description = '';
     public bool $is_active = true;
 
@@ -47,6 +52,8 @@ class Services extends Component
         $this->required_bay_type = $s->required_bay_type;
         $this->standard_hours = (string) (float) $s->standard_hours;
         $this->base_price = (string) (float) $s->base_price;
+        $this->warranty_months = (string) $s->warranty_months;
+        $this->warranty_km = (string) ($s->warranty_km ?? '');
         $this->description = (string) $s->description;
         $this->is_active = $s->is_active;
         $this->showForm = true;
@@ -63,11 +70,15 @@ class Services extends Component
             'required_bay_type' => ['required', Rule::in(array_keys(config('scheduling.bay_types')))],
             'standard_hours' => ['required', 'numeric', 'min:0.25', 'max:40'],
             'base_price' => ['required', 'numeric', 'min:0', 'max:999999999'],
+            'warranty_months' => ['nullable', 'integer', 'min:0', 'max:120'],
+            'warranty_km' => ['nullable', 'integer', 'min:0', 'max:500000'],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['boolean'],
         ]);
         $data['skill'] = $data['skill'] ?: null;
         $data['description'] = $data['description'] ?: null;
+        $data['warranty_months'] = (int) ($data['warranty_months'] ?: 0);
+        $data['warranty_km'] = $data['warranty_km'] ?: null;
 
         if ($this->editingId) {
             $service = ServiceCatalog::findOrFail($this->editingId);
@@ -93,6 +104,8 @@ class Services extends Component
         $this->reset('showForm', 'editingId', 'name', 'category', 'skill', 'description', 'base_price');
         $this->required_bay_type = 'general';
         $this->standard_hours = '1';
+        $this->warranty_months = '0';
+        $this->warranty_km = '';
         $this->is_active = true;
         $this->resetErrorBag();
     }

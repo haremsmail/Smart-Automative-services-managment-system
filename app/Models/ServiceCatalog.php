@@ -10,7 +10,7 @@ class ServiceCatalog extends Model
 
     protected $fillable = [
         'category', 'skill', 'required_bay_type', 'name', 'description',
-        'standard_hours', 'base_price', 'is_active',
+        'standard_hours', 'base_price', 'is_active', 'warranty_months', 'warranty_km',
     ];
 
     protected function casts(): array
@@ -34,6 +34,6 @@ class ServiceCatalog extends Model
 
     public function bayTypeLabel(): string
     {
-        return config("scheduling.bay_types.{$this->required_bay_type}") ?? $this->required_bay_type;
+        return __(config("scheduling.bay_types.{$this->required_bay_type}") ?? $this->required_bay_type);
     }
 }

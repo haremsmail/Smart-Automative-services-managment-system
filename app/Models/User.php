@@ -8,11 +8,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /** ئەگەر ئەم هەژمارە هی کڕیار بێت (ئەپی مۆبایل)، پرۆفایلی کڕیارەکەی */
+    public function customer(): HasOne
+    {
+        return $this->hasOne(Customer::class);
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->role?->name === 'customer';
+    }
 
     /**
      * role_id لێرە نییە. ڕۆڵ تەنها لە ڕێگەی AccessService ەوە دەگۆڕدرێت،
@@ -20,7 +33,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'branch_id', 'name', 'email', 'phone',
-        'password', 'hourly_rate', 'status', 'avatar',
+        'password', 'hourly_rate', 'status', 'avatar', 'commission_rate',
     ];
 
     protected $hidden = [
@@ -33,6 +46,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'hourly_rate' => 'decimal:2',
+            'monthly_salary' => 'decimal:2', // تەنها لە PayrollService دەگۆڕدرێت (fillable نییە)
         ];
     }
 
@@ -101,6 +115,12 @@ class User extends Authenticatable
      */
     public function homeRoute(): ?string
     {
+        // 🎯 پەڕەی سەرەکی بە پێی ڕۆڵ (کاشێر ← سندوق، کۆگادار ← پارچەکان)
+        $byRole = ['cashier' => ['sales.create', 'pos'], 'storekeeper' => ['inventory.view', 'inventory.parts']];
+        if (($r = $byRole[$this->role?->name] ?? null) && $this->hasPermission($r[0])) {
+            return $r[1];
+        }
+
         $pages = [
             'appointments.view' => 'appointments.board',
             'customers.view' => 'customers.index',

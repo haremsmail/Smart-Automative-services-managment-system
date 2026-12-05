@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Services\AppointmentService;
 use DomainException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Title('نۆرەکەم')]
 class Manage extends Component
 {
+    /** 🔒 وێبگەڕ ناتوانێت بیگۆڕێت (پاراستن لە دەستکاریکردن) */
+    #[Locked]
     public string $token;
 
     public function mount(string $token): void

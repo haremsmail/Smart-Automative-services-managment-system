@@ -37,7 +37,7 @@
                     <ul class="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
                         @foreach ($ownerResults as $c)
                             <li wire:key="owner-{{ $c->id }}">
-                                <button type="button" wire:click="selectOwner({{ $c->id }})" class="flex w-full items-center justify-between px-4 py-2.5 text-right text-xs hover:bg-blue-50 dark:hover:bg-slate-800">
+                                <button type="button" wire:click="selectOwner({{ $c->id }})" class="flex w-full items-center justify-between px-4 py-2.5 text-start text-xs hover:bg-blue-50 dark:hover:bg-slate-800">
                                     <span class="font-semibold text-slate-800 dark:text-slate-100">{{ $c->full_name }}</span>
                                     <span class="font-mono text-slate-500" dir="ltr">{{ $c->phone }}</span>
                                 </button>

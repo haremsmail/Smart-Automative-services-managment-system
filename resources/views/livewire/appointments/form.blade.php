@@ -51,7 +51,7 @@
                         <ul class="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
                             @foreach ($customerResults as $c)
                                 <li wire:key="cr-{{ $c->id }}">
-                                    <button type="button" wire:click="selectCustomer({{ $c->id }})" class="flex w-full items-center justify-between px-4 py-2 text-right text-xs hover:bg-blue-50 dark:hover:bg-slate-800">
+                                    <button type="button" wire:click="selectCustomer({{ $c->id }})" class="flex w-full items-center justify-between px-4 py-2 text-start text-xs hover:bg-blue-50 dark:hover:bg-slate-800">
                                         <span><b>{{ $c->full_name }}</b> <span class="font-mono text-slate-500" dir="ltr">{{ $c->phone }}</span></span>
                                         <span class="font-mono text-[11px] text-slate-400">{{ $c->vehicles->pluck('plate_number')->implode(' · ') }}</span>
                                     </button>

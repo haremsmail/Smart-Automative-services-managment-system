@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "AutoMaster Customer API v1",
+    "description": "API ی ئەپی کڕیار. سەرەتا Register یان Login بنێرە؛ token خۆکارانە هەڵدەگیرێت.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "type": "text/javascript", "exec": ["pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"] }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.json().token) pm.collectionVariables.set('token', pm.response.json().token);"] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/register",
+            "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"ئاراس محەمەد\",\n  \"phone\": \"0750 999 8877\",\n  \"password\": \"secret123\",\n  \"password_confirmation\": \"secret123\",\n  \"device_name\": \"Postman\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.json().token) pm.collectionVariables.set('token', pm.response.json().token);"] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/login",
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"07509998877\",\n  \"password\": \"secret123\",\n  \"device_name\": \"Postman\"\n}" }
+          }
+        },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{base_url}}/logout" } }
+      ]
+    },
+    {
+      "name": "2. Catalog (public)",
+      "item": [
+        { "name": "Branches", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/branches" } },
+        { "name": "Services", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/services" } },
+        { "name": "Issue types", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/issue-types" } },
+        { "name": "Free slots", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/slots?branch_id=1&date=2026-11-25&service_ids[]=1" } }
+      ]
+    },
+    {
+      "name": "3. Profile & Location",
+      "item": [
+        { "name": "Me", "request": { "method": "GET", "url": "{{base_url}}/me" } },
+        {
+          "name": "Update profile",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/me",
+            "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"ئاراس محەمەد\",\n  \"address\": \"سلێمانی، سالم\"\n}" } }
+        },
+        {
+          "name": "Update location (GPS)",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/me/location",
+            "body": { "mode": "raw", "raw": "{\n  \"latitude\": 35.5617,\n  \"longitude\": 45.4329\n}" } }
+        }
+      ]
+    },
+    {
+      "name": "4. My Cars",
+      "item": [
+        { "name": "List my vehicles", "request": { "method": "GET", "url": "{{base_url}}/vehicles" } },
+        {
+          "name": "Add vehicle",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/vehicles",
+            "body": { "mode": "raw", "raw": "{\n  \"plate_number\": \"22 د 12345\",\n  \"make\": \"Toyota\",\n  \"model\": \"Camry\",\n  \"year\": 2020,\n  \"current_mileage\": 60000\n}" } }
+        },
+        { "name": "Repair history", "request": { "method": "GET", "url": "{{base_url}}/vehicles/1/history" } }
+      ]
+    },
+    {
+      "name": "5. Appointments",
+      "item": [
+        { "name": "My appointments", "request": { "method": "GET", "url": "{{base_url}}/appointments" } },
+        {
+          "name": "Book appointment",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_id\": 1,\n  \"branch_id\": 1,\n  \"service_ids\": [1],\n  \"scheduled_at\": \"2026-11-25 09:30\"\n}" } }
+        },
+        { "name": "Cancel appointment", "request": { "method": "POST", "url": "{{base_url}}/appointments/1/cancel" } }
+      ]
+    },
+    {
+      "name": "6. Repair Requests (roadside)",
+      "item": [
+        { "name": "My repair requests", "request": { "method": "GET", "url": "{{base_url}}/repair-requests" } },
+        {
+          "name": "Send repair request",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/repair-requests",
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_id\": 1,\n  \"issue_type\": \"battery\",\n  \"description\": \"باتری مردووە\",\n  \"latitude\": 35.6012,\n  \"longitude\": 45.4011,\n  \"location_note\": \"نزیک پردی سەرچنار\"\n}" } }
+        },
+        { "name": "Request status", "request": { "method": "GET", "url": "{{base_url}}/repair-requests/1" } },
+        {
+          "name": "Cancel repair request",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{base_url}}/repair-requests/1/cancel",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"خۆم چاکم کرد\"\n}" } }
+        }
+      ]
+    }
+  ]
+}

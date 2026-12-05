@@ -36,7 +36,7 @@ class Form extends Component
         if ($user) {
             $this->userId = $user->id;
             $this->name = $user->name;
-            $this->email = $user->email;
+            $this->email = (string) $user->email; // هەژماری کڕیاری ئەپ ئیمەیڵی نییە
             $this->phone = (string) $user->phone;
             $this->branch_id = (string) $user->branch_id;
             $this->hourly_rate = (string) $user->hourly_rate;
