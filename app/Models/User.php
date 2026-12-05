@@ -46,6 +46,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'hourly_rate' => 'decimal:2',
+            'monthly_salary' => 'decimal:2', // تەنها لە PayrollService دەگۆڕدرێت (fillable نییە)
         ];
     }
 

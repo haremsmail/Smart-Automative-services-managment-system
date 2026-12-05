@@ -41,6 +41,7 @@ use App\Livewire\Iot\Equipment as IotEquipment;
 use App\Livewire\Finance\Dashboard as FinanceDashboard;
 use App\Livewire\Finance\Expenses as FinanceExpenses;
 use App\Livewire\Finance\Commissions as FinanceCommissions;
+use App\Livewire\Finance\Payroll as FinancePayroll;
 use App\Livewire\WorkOrders\Index as WorkOrdersIndex;
 use App\Livewire\WorkOrders\Show as WorkOrderShow;
 use App\Livewire\Workshop\Efficiency;
@@ -195,6 +196,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/finance', FinanceDashboard::class)->name('finance.dashboard')->middleware('can:finance.view');
     Route::get('/finance/expenses', FinanceExpenses::class)->name('finance.expenses')->middleware('can:expenses.manage');
     Route::get('/finance/commissions', FinanceCommissions::class)->name('finance.commissions')->middleware('can:commissions.manage');
+    Route::get('/finance/payroll', FinancePayroll::class)->name('finance.payroll')->middleware('can:payroll.manage');
 
     Route::get('/my-jobs', RepairRequestMyJobs::class)->name('my-jobs')->middleware('can:repair_requests.view'); // 🧰 وەستا: کاری من + ناردنی شوێن
     Route::get('/repair-requests', RepairRequestsIndex::class)->name('repair-requests.index')->middleware('can:repair_requests.view');

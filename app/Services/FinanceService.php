@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\JobCard;
 use App\Models\Payment;
+use App\Models\SalaryPayment;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Models\SystemSetting;
@@ -160,6 +161,9 @@ class FinanceService
         $this->authorize($actor, 'expenses.manage');
         if (CommissionPayout::where('expense_id', $expense->id)->exists()) {
             throw new DomainException('ئەم خەرجییە پارەدانی کۆمسیۆنە و ناسڕێتەوە.');
+        }
+        if (SalaryPayment::where('expense_id', $expense->id)->exists()) {
+            throw new DomainException('ئەم خەرجییە پارەدانی مووچەیە و ناسڕێتەوە.');
         }
         $this->audit->record($actor, 'expense.deleted', $expense, $expense->only(['category', 'amount', 'expense_date']));
         $expense->delete();
